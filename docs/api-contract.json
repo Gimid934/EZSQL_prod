@@ -1,0 +1,1132 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "EZ SQL",
+    "version": "0.1.0",
+    "description": "Local EZ SQL API. SQL execution uses bound parameters; displaySql is standalone SQL for copying. IDs are stable references, not SQL names."
+  },
+  "paths": {
+    "/api/projects": {
+      "get": {
+        "summary": "Список проектов",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Успех",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Lists valid project files only. Non-project *.sqlite3 files are ignored. Corrupt project files are skipped with a warning in server logs; direct access returns 503 PROJECT_UNAVAILABLE. No files are automatically modified or deleted."
+      },
+      "post": {
+        "summary": "Создать проект из шаблона или пустой",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "User-visible project name, whitespace is trimmed; blank names are rejected."
+                  },
+                  "template": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "enum": [
+                      "university",
+                      "library-books",
+                      "sports-times",
+                      "budget-costs",
+                      "market-stock",
+                      "cinema-evening",
+                      "travel-direct",
+                      "garden-temperature",
+                      "volunteer-open",
+                      "museum-halls",
+                      "transit-delays",
+                      "cafe-pastries",
+                      "repair-workshops",
+                      "recycling-glass",
+                      "delivery-late",
+                      "energy-readings",
+                      null
+                    ]
+                  }
+                },
+                "required": [
+                  "name"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "name": "Университет",
+                "template": "university"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Успех",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Project"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Некорректный ввод",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{id}": {
+      "get": {
+        "summary": "Открыть проект",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Успех",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Project"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ресурс не найден",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Project file or metadata is unavailable/corrupt; other projects remain accessible. File is not automatically repaired or removed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "summary": "Rename project without changing its schema or data",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RenameProject"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Renamed project with incremented revision",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Project"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Project not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Stale revision",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid name or request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Project file or metadata is unavailable/corrupt; other projects remain accessible. File is not automatically repaired or removed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{id}/schema": {
+      "put": {
+        "summary": "Сохранить схему",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "revision": {
+                    "type": "integer"
+                  },
+                  "schema": {
+                    "$ref": "#/components/schemas/Schema"
+                  },
+                  "confirmDataLoss": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Set true only after explicit UI confirmation of deleting populated tables/non-PK columns in this exact schema/revision. Does not bypass stale revisions, invalid FK, or type/PK conversion restrictions. Never persist as a preference."
+                  }
+                },
+                "required": [
+                  "revision",
+                  "schema"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Успех",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Project"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ресурс не найден",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Версия схемы изменилась или изменение приведёт к потере данных",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Некорректный ввод",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Project file or metadata is unavailable/corrupt; other projects remain accessible. File is not automatically repaired or removed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "description": "Full schema and current revision. Stale revision gives 409 REVISION_CONFLICT. Deletion of populated tables/non-PK columns requires confirmDataLoss=true after explicit UI confirmation; otherwise 409 UNSAFE_SCHEMA_CHANGE. Changing type/PK of populated tables remains 409 regardless of confirmation. Invalid PK/FK/names/capacity gives 422 INVALID_SCHEMA. Rejected changes preserve schema, revision and rows."
+      }
+    },
+    "/api/projects/{id}/query/execute": {
+      "post": {
+        "summary": "Выполнить визуальный SELECT",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Query"
+              },
+              "example": {
+                "tableId": "students",
+                "fields": [
+                  {
+                    "tableId": "students",
+                    "columnId": "name"
+                  },
+                  {
+                    "tableId": "groups",
+                    "columnId": "title"
+                  }
+                ],
+                "join": {
+                  "tableId": "groups",
+                  "left": {
+                    "tableId": "students",
+                    "columnId": "group_id"
+                  },
+                  "right": {
+                    "tableId": "groups",
+                    "columnId": "id"
+                  }
+                },
+                "filter": {
+                  "field": {
+                    "tableId": "students",
+                    "columnId": "age"
+                  },
+                  "op": ">=",
+                  "value": 20
+                },
+                "sort": {
+                  "field": {
+                    "tableId": "students",
+                    "columnId": "name"
+                  },
+                  "direction": "ASC"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Успех",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                },
+                "example": {
+                  "sql": "SELECT students.name, groups.title FROM students INNER JOIN groups ON students.group_id = groups.id WHERE students.age >= 20 ORDER BY students.name ASC",
+                  "explanation": "Группа найдена по её ключу. В результат вошли студенты от 20 лет, имена отсортированы по возрастанию.",
+                  "columns": [
+                    "name",
+                    "title"
+                  ],
+                  "rows": [
+                    [
+                      "Анна",
+                      "ИТ-1"
+                    ],
+                    [
+                      "Мария",
+                      "ИТ-2"
+                    ]
+                  ],
+                  "truncated": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ресурс не найден",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Некорректный ввод",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "INVALID_QUERY",
+                    "message": "Выбранное поле отсутствует в схеме."
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Project file or metadata is unavailable/corrupt; other projects remain accessible. File is not automatically repaired or removed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "description": "JOIN связывает таблицы по существующему FK. Пустая выборка возвращает 200 и rows: []. При заданной сортировке строки идут в указанном порядке."
+      }
+    },
+    "/api/lessons": {
+      "get": {
+        "summary": "Список заданий",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Успех",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Lesson"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/exercises/{id}/attempt": {
+      "post": {
+        "summary": "Проверить SELECT на учебных данных и обновить прогресс",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Query"
+              },
+              "example": {
+                "tableId": "students",
+                "fields": [
+                  {
+                    "tableId": "students",
+                    "columnId": "name"
+                  },
+                  {
+                    "tableId": "groups",
+                    "columnId": "title"
+                  }
+                ],
+                "join": {
+                  "tableId": "groups",
+                  "left": {
+                    "tableId": "students",
+                    "columnId": "group_id"
+                  },
+                  "right": {
+                    "tableId": "groups",
+                    "columnId": "id"
+                  }
+                },
+                "filter": {
+                  "field": {
+                    "tableId": "students",
+                    "columnId": "age"
+                  },
+                  "op": ">=",
+                  "value": 20
+                },
+                "sort": {
+                  "field": {
+                    "tableId": "students",
+                    "columnId": "name"
+                  },
+                  "direction": "ASC"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Успех",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Attempt"
+                },
+                "examples": {
+                  "incorrect": {
+                    "value": {
+                      "correct": false,
+                      "feedback": "Добавьте условие по возрасту, чтобы исключить студентов младше 20 лет."
+                    }
+                  },
+                  "correct": {
+                    "value": {
+                      "correct": true,
+                      "feedback": "Верно. Запрос вернул студентов от 20 лет и их группы."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ресурс не найден",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Некорректный ввод",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "description": "Статус 200 означает, что запрос обработан. Поле correct показывает, совпал ли результат с эталоном. Лимит выдачи проекта не применяется при проверке задания."
+      }
+    },
+    "/api/progress": {
+      "get": {
+        "summary": "Загрузить прогресс",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Успех",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "completedExerciseIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "completedExerciseIds"
+                  ]
+                },
+                "example": {
+                  "completedExerciseIds": [
+                    "students-by-group"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/schema/sql": {
+      "post": {
+        "summary": "Preview schema CREATE TABLE SQL without saving",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "schema"
+                ],
+                "properties": {
+                  "schema": {
+                    "$ref": "#/components/schemas/Schema"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Schema SQL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "sql"
+                  ],
+                  "properties": {
+                    "sql": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid schema",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Column": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "INTEGER",
+              "REAL",
+              "TEXT"
+            ]
+          },
+          "primaryKey": {
+            "type": "boolean",
+            "description": "Exactly one PK per table; INTEGER, REAL and TEXT are supported. Its ID need not be id."
+          },
+          "references": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "tableId": {
+                    "type": "string"
+                  },
+                  "columnId": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "tableId",
+                  "columnId"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional; omitted or null means no FK. IDs resolve to the referenced table PK of the same type."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "type",
+          "primaryKey"
+        ],
+        "additionalProperties": false
+      },
+      "Field": {
+        "type": "object",
+        "properties": {
+          "tableId": {
+            "type": "string"
+          },
+          "columnId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "tableId",
+          "columnId"
+        ],
+        "additionalProperties": false
+      },
+      "Query": {
+        "type": "object",
+        "properties": {
+          "tableId": {
+            "type": "string"
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Field"
+            },
+            "minItems": 1,
+            "description": "Maximum number of selected result columns is the runtime SQLite SQLITE_LIMIT_COLUMN (normally 2000). Excess returns 422 INVALID_QUERY."
+          },
+          "join": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "tableId": {
+                    "type": "string"
+                  },
+                  "left": {
+                    "$ref": "#/components/schemas/Field"
+                  },
+                  "right": {
+                    "$ref": "#/components/schemas/Field"
+                  }
+                },
+                "required": [
+                  "tableId",
+                  "left",
+                  "right"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "filter": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "field": {
+                    "$ref": "#/components/schemas/Field"
+                  },
+                  "op": {
+                    "type": "string",
+                    "enum": [
+                      "=",
+                      "!=",
+                      "<",
+                      ">",
+                      "<=",
+                      ">="
+                    ]
+                  },
+                  "value": {
+                    "type": [
+                      "string",
+                      "number"
+                    ],
+                    "description": "Integer JSON values must be signed 64-bit (-9223372036854775808..9223372036854775807), validated at runtime. REAL values must be finite. Browser clients must not silently round integers outside Number.isSafeInteger. Text is not converted to number.",
+                    "x-sqlite-integer-minimum": -9223372036854775808,
+                    "x-sqlite-integer-maximum": 9223372036854775807
+                  }
+                },
+                "required": [
+                  "field",
+                  "op",
+                  "value"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sort": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "field": {
+                    "$ref": "#/components/schemas/Field"
+                  },
+                  "direction": {
+                    "type": "string",
+                    "enum": [
+                      "ASC",
+                      "DESC"
+                    ]
+                  }
+                },
+                "required": [
+                  "field",
+                  "direction"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "tableId",
+          "fields"
+        ],
+        "additionalProperties": false
+      },
+      "Result": {
+        "type": "object",
+        "properties": {
+          "sql": {
+            "type": "string",
+            "description": "Parameterized SELECT for backward compatibility. Execute with params. Public LIMIT is embedded; internal limit+1 is not returned."
+          },
+          "explanation": {
+            "type": "string"
+          },
+          "columns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": [
+                  "string",
+                  "number",
+                  "null"
+                ]
+              }
+            }
+          },
+          "truncated": {
+            "type": "boolean"
+          },
+          "params": {
+            "type": "array",
+            "items": {
+              "type": [
+                "string",
+                "number"
+              ]
+            },
+            "description": "Values for every placeholder in sql, in order. Never includes the internal limit+1 value."
+          },
+          "displaySql": {
+            "type": "string",
+            "description": "Standalone SQLite SELECT for display and copying, with escaped literals and public LIMIT. Never used for server execution."
+          }
+        },
+        "required": [
+          "sql",
+          "explanation",
+          "columns",
+          "rows",
+          "truncated"
+        ]
+      },
+      "Schema": {
+        "type": "object",
+        "properties": {
+          "tables": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "name": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                },
+                "columns": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Column"
+                  },
+                  "minItems": 1,
+                  "description": "Exactly one column has primaryKey=true. Maximum count is the actual SQLite build limit."
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "columns"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "tables"
+        ],
+        "description": "Empty tables is valid. Each nonempty table has exactly one PK. Table IDs and case-insensitive SQL names are unique. Column IDs and case-insensitive SQL names are unique within each table. FK references a PK by tableId/columnId and has the same type. Table names sqlite_* and __ezsql_project are reserved case-insensitively. SQLite column capacity is checked at runtime (normally 2000).",
+        "additionalProperties": false
+      },
+      "Project": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "integer"
+          },
+          "schema": {
+            "$ref": "#/components/schemas/Schema"
+          },
+          "schemaSql": {
+            "type": "string",
+            "description": "DDL of the returned schema. CREATE TABLE only; no service tables or INSERT data."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "revision",
+          "schema"
+        ]
+      },
+      "Lesson": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "instructions": {
+            "type": "string"
+          },
+          "projectTemplate": {
+            "type": "string",
+            "enum": [
+              "university",
+              "library-books",
+              "sports-times",
+              "budget-costs",
+              "market-stock",
+              "cinema-evening",
+              "travel-direct",
+              "garden-temperature",
+              "volunteer-open",
+              "museum-halls",
+              "transit-delays",
+              "cafe-pastries",
+              "repair-workshops",
+              "recycling-glass",
+              "delivery-late",
+              "energy-readings"
+            ]
+          },
+          "schema": {
+            "$ref": "#/components/schemas/Schema"
+          },
+          "schemaSql": {
+            "type": "string",
+            "description": "CREATE TABLE statements for schema"
+          },
+          "difficulty": {
+            "type": "string",
+            "enum": [
+              "easy",
+              "medium",
+              "hard"
+            ],
+            "description": "Optional level; introductory university lesson has no level. IDs and existing progress remain stable."
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "instructions",
+          "projectTemplate",
+          "schema"
+        ]
+      },
+      "Attempt": {
+        "type": "object",
+        "properties": {
+          "correct": {
+            "type": "boolean"
+          },
+          "feedback": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "correct",
+          "feedback"
+        ]
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "enum": [
+                  "NOT_FOUND",
+                  "INVALID_INPUT",
+                  "INVALID_SCHEMA",
+                  "INVALID_QUERY",
+                  "REVISION_CONFLICT",
+                  "UNSAFE_SCHEMA_CHANGE",
+                  "PROJECT_UNAVAILABLE"
+                ]
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "RenameProject": {
+        "type": "object",
+        "required": [
+          "name",
+          "revision"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "User-visible project name, whitespace is trimmed; blank names are rejected."
+          },
+          "revision": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  }
+}

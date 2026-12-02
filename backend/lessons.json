@@ -1,0 +1,4150 @@
+[
+  {
+    "id": "students-by-group",
+    "title": "Студенты и группы",
+    "instructions": "Выведите имена студентов от 20 лет и названия их групп. Отсортируйте по имени по возрастанию.",
+    "hint": "",
+    "projectTemplate": "university",
+    "schema": {
+      "tables": [
+        {
+          "id": "groups",
+          "name": "groups",
+          "columns": [
+            {
+              "id": "id",
+              "name": "id",
+              "type": "INTEGER",
+              "primaryKey": true
+            },
+            {
+              "id": "title",
+              "name": "title",
+              "type": "TEXT",
+              "primaryKey": false
+            }
+          ]
+        },
+        {
+          "id": "students",
+          "name": "students",
+          "columns": [
+            {
+              "id": "id",
+              "name": "id",
+              "type": "INTEGER",
+              "primaryKey": true
+            },
+            {
+              "id": "name",
+              "name": "name",
+              "type": "TEXT",
+              "primaryKey": false
+            },
+            {
+              "id": "age",
+              "name": "age",
+              "type": "INTEGER",
+              "primaryKey": false
+            },
+            {
+              "id": "group_id",
+              "name": "group_id",
+              "type": "INTEGER",
+              "primaryKey": false,
+              "references": {
+                "tableId": "groups",
+                "columnId": "id"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "data": {
+      "groups": [
+        [
+          1,
+          "ИТ-1"
+        ],
+        [
+          2,
+          "ИТ-2"
+        ]
+      ],
+      "students": [
+        [
+          1,
+          "Анна",
+          20,
+          1
+        ],
+        [
+          2,
+          "Иван",
+          19,
+          1
+        ],
+        [
+          3,
+          "Мария",
+          21,
+          2
+        ]
+      ]
+    },
+    "expectedColumns": [
+      "name",
+      "title"
+    ],
+    "expectedRows": [
+      [
+        "Анна",
+        "ИТ-1"
+      ],
+      [
+        "Мария",
+        "ИТ-2"
+      ]
+    ],
+    "referenceQuery": {
+      "tableId": "students",
+      "fields": [
+        {
+          "tableId": "students",
+          "columnId": "name"
+        },
+        {
+          "tableId": "groups",
+          "columnId": "title"
+        }
+      ],
+      "join": {
+        "tableId": "groups",
+        "left": {
+          "tableId": "students",
+          "columnId": "group_id"
+        },
+        "right": {
+          "tableId": "groups",
+          "columnId": "id"
+        }
+      },
+      "filter": {
+        "field": {
+          "tableId": "students",
+          "columnId": "age"
+        },
+        "op": ">=",
+        "value": 20
+      },
+      "sort": {
+        "field": {
+          "tableId": "students",
+          "columnId": "name"
+        },
+        "direction": "ASC"
+      }
+    }
+  },
+  {
+    "id": "library-books",
+    "title": "Каталог для читателя",
+    "instructions": "Выведите названия и число страниц всех книг, от короткой к длинной.",
+    "hint": "Выберите только title и pages. Сортируйте по pages.",
+    "projectTemplate": "library-books",
+    "schema": {
+      "tables": [
+        {
+          "id": "books",
+          "name": "books",
+          "columns": [
+            {
+              "id": "id",
+              "name": "id",
+              "type": "INTEGER",
+              "primaryKey": true
+            },
+            {
+              "id": "title",
+              "name": "title",
+              "type": "TEXT",
+              "primaryKey": false
+            },
+            {
+              "id": "pages",
+              "name": "pages",
+              "type": "INTEGER",
+              "primaryKey": false
+            }
+          ]
+        }
+      ]
+    },
+    "data": {
+      "books": [
+        [
+          1,
+          "Море",
+          240
+        ],
+        [
+          2,
+          "Лес",
+          110
+        ],
+        [
+          3,
+          "Город",
+          175
+        ],
+        [
+          4,
+          "Степь",
+          320
+        ],
+        [
+          5,
+          "Рассвет",
+          145
+        ]
+      ]
+    },
+    "referenceSql": "SELECT books.title, books.pages FROM books ORDER BY books.pages ASC",
+    "expectedColumns": [
+      "title",
+      "pages"
+    ],
+    "expectedRows": [
+      [
+        "Лес",
+        110
+      ],
+      [
+        "Рассвет",
+        145
+      ],
+      [
+        "Город",
+        175
+      ],
+      [
+        "Море",
+        240
+      ],
+      [
+        "Степь",
+        320
+      ]
+    ],
+    "referenceQuery": {
+      "tableId": "books",
+      "fields": [
+        {
+          "tableId": "books",
+          "columnId": "title"
+        },
+        {
+          "tableId": "books",
+          "columnId": "pages"
+        }
+      ],
+      "sort": {
+        "field": {
+          "tableId": "books",
+          "columnId": "pages"
+        },
+        "direction": "ASC"
+      }
+    },
+    "difficulty": "easy"
+  },
+  {
+    "id": "sports-times",
+    "title": "Протокол забега",
+    "instructions": "Выведите стартовые номера и время всех участников. Начните с самого быстрого.",
+    "hint": "Меньшее время означает лучший результат. Используйте сортировку по seconds.",
+    "projectTemplate": "sports-times",
+    "schema": {
+      "tables": [
+        {
+          "id": "runners",
+          "name": "runners",
+          "columns": [
+            {
+              "id": "id",
+              "name": "id",
+              "type": "INTEGER",
+              "primaryKey": true
+            },
+            {
+              "id": "bib",
+              "name": "bib",
+              "type": "INTEGER",
+              "primaryKey": false
+            },
+            {
+              "id": "seconds",
+              "name": "seconds",
+              "type": "REAL",
+              "primaryKey": false
+            }
+          ]
+        }
+      ]
+    },
+    "data": {
+      "runners": [
+        [
+          1,
+          31,
+          13.2
+        ],
+        [
+          2,
+          17,
+          11.8
+        ],
+        [
+          3,
+          42,
+          12.5
+        ],
+        [
+          4,
+          24,
+          12.1
+        ],
+        [
+          5,
+          56,
+          14.4
+        ]
+      ]
+    },
+    "referenceSql": "SELECT runners.bib, runners.seconds FROM runners ORDER BY runners.seconds ASC",
+    "expectedColumns": [
+      "bib",
+      "seconds"
+    ],
+    "expectedRows": [
+      [
+        17,
+        11.8
+      ],
+      [
+        24,
+        12.1
+      ],
+      [
+        42,
+        12.5
+      ],
+      [
+        31,
+        13.2
+      ],
+      [
+        56,
+        14.4
+      ]
+    ],
+    "referenceQuery": {
+      "tableId": "runners",
+      "fields": [
+        {
+          "tableId": "runners",
+          "columnId": "bib"
+        },
+        {
+          "tableId": "runners",
+          "columnId": "seconds"
+        }
+      ],
+      "sort": {
+        "field": {
+          "tableId": "runners",
+          "columnId": "seconds"
+        },
+        "direction": "ASC"
+      }
+    },
+    "difficulty": "easy"
+  },
+  {
+    "id": "budget-costs",
+    "title": "Расходы по сумме",
+    "instructions": "Выведите категорию и сумму каждого расхода. Начните с самой большой суммы.",
+    "hint": "Выберите category и amount. Сортируйте amount по убыванию.",
+    "projectTemplate": "budget-costs",
+    "schema": {
+      "tables": [
+        {
+          "id": "expenses",
+          "name": "expenses",
+          "columns": [
+            {
+              "id": "id",
+              "name": "id",
+              "type": "INTEGER",
+              "primaryKey": true
+            },
+            {
+              "id": "category",
+              "name": "category",
+              "type": "TEXT",
+              "primaryKey": false
+            },
+            {
+              "id": "amount",
+              "name": "amount",
+              "type": "INTEGER",
+              "primaryKey": false
+            }
+          ]
+        }
+      ]
+    },
+    "data": {
+      "expenses": [
+        [
+          1,
+          "Транспорт",
+          300
+        ],
+        [
+          2,
+          "Продукты",
+          1250
+        ],
+        [
+          3,
+          "Связь",
+          1000
+        ],
+        [
+          4,
+          "Ремонт",
+          2500
+        ],
+        [
+          5,
+          "Книги",
+          720
+        ]
+      ]
+    },
+    "referenceSql": "SELECT expenses.category, expenses.amount FROM expenses ORDER BY expenses.amount DESC",
+    "expectedColumns": [
+      "category",
+      "amount"
+    ],
+    "expectedRows": [
+      [
+        "Ремонт",
+        2500
+      ],
+      [
+        "Продукты",
+        1250
+      ],
+      [
+        "Связь",
+        1000
+      ],
+      [
+        "Книги",
+        720
+      ],
+      [
+        "Транспорт",
+        300
+      ]
+    ],
+    "referenceQuery": {
+      "tableId": "expenses",
+      "fields": [
+        {
+          "tableId": "expenses",
+          "columnId": "category"
+        },
+        {
+          "tableId": "expenses",
+          "columnId": "amount"
+        }
+      ],
+      "sort": {
+        "field": {
+          "tableId": "expenses",
+          "columnId": "amount"
+        },
+        "direction": "DESC"
+      }
+    },
+    "difficulty": "easy"
+  },
+  {
+    "id": "market-stock",
+    "title": "Остатки на полках",
+    "instructions": "Выведите название и остаток каждого товара. Начните с самого малого остатка.",
+    "hint": "Выберите title и stock. Сортируйте stock по возрастанию.",
+    "projectTemplate": "market-stock",
+    "schema": {
+      "tables": [
+        {
+          "id": "products",
+          "name": "products",
+          "columns": [
+            {
+              "id": "id",
+              "name": "id",
+              "type": "INTEGER",
+              "primaryKey": true
+            },
+            {
+              "id": "title",
+              "name": "title",
+              "type": "TEXT",
+              "primaryKey": false
+            },
+            {
+              "id": "stock",
+              "name": "stock",
+              "type": "INTEGER",
+              "primaryKey": false
+            }
+          ]
+        }
+      ]
+    },
+    "data": {
+      "products": [
+        [
+          1,
+          "Чай",
+          5
+        ],
+        [
+          2,
+          "Рис",
+          2
+        ],
+        [
+          3,
+          "Мука",
+          0
+        ],
+        [
+          4,
+          "Соль",
+          8
+        ],
+        [
+          5,
+          "Кофе",
+          12
+        ]
+      ]
+    },
+    "referenceSql": "SELECT products.title, products.stock FROM products ORDER BY products.stock ASC",
+    "expectedColumns": [
+      "title",
+      "stock"
+    ],
+    "expectedRows": [
+      [
+        "Мука",
+        0
+      ],
+      [
+        "Рис",
+        2
+      ],
+      [
+        "Чай",
+        5
+      ],
+      [
+        "Соль",
+        8
+      ],
+      [
+        "Кофе",
+        12
+      ]
+    ],
+    "referenceQuery": {
+      "tableId": "products",
+      "fields": [
+        {
+          "tableId": "products",
+          "columnId": "title"
+        },
+        {
+          "tableId": "products",
+          "columnId": "stock"
+        }
+      ],
+      "sort": {
+        "field": {
+          "tableId": "products",
+          "columnId": "stock"
+        },
+        "direction": "ASC"
+      }
+    },
+    "difficulty": "easy"
+  },
+  {
+    "id": "cinema-evening",
+    "title": "Расписание кино",
+    "instructions": "Выведите фильм и время каждого сеанса, от раннего к позднему. Время хранится в формате HH:MM.",
+    "hint": "Выберите film и start_time. Сортируйте start_time по возрастанию.",
+    "projectTemplate": "cinema-evening",
+    "schema": {
+      "tables": [
+        {
+          "id": "screenings",
+          "name": "screenings",
+          "columns": [
+            {
+              "id": "id",
+              "name": "id",
+              "type": "INTEGER",
+              "primaryKey": true
+            },
+            {
+              "id": "film",
+              "name": "film",
+              "type": "TEXT",
+              "primaryKey": false
+            },
+            {
+              "id": "start_time",
+              "name": "start_time",
+              "type": "TEXT",
+              "primaryKey": false
+            }
+          ]
+        }
+      ]
+    },
+    "data": {
+      "screenings": [
+        [
+          1,
+          "Мост",
+          "20:30"
+        ],
+        [
+          2,
+          "Река",
+          "09:00"
+        ],
+        [
+          3,
+          "Маяк",
+          "18:00"
+        ],
+        [
+          4,
+          "Снег",
+          "17:59"
+        ],
+        [
+          5,
+          "Ветер",
+          "21:10"
+        ]
+      ]
+    },
+    "referenceSql": "SELECT screenings.film, screenings.start_time FROM screenings ORDER BY screenings.start_time ASC",
+    "expectedColumns": [
+      "film",
+      "start_time"
+    ],
+    "expectedRows": [
+      [
+        "Река",
+        "09:00"
+      ],
+      [
+        "Снег",
+        "17:59"
+      ],
+      [
+        "Маяк",
+        "18:00"
+      ],
+      [
+        "Мост",
+        "20:30"
+      ],
+      [
+        "Ветер",
+        "21:10"
+      ]
+    ],
+    "referenceQuery": {
+      "tableId": "screenings",
+      "fields": [
+        {
+          "tableId": "screenings",
+          "columnId": "film"
+        },
+        {
+          "tableId": "screenings",
+          "columnId": "start_time"
+        }
+      ],
+      "sort": {
+        "field": {
+          "tableId": "screenings",
+          "columnId": "start_time"
+        },
+        "direction": "ASC"
+      }
+    },
+    "difficulty": "easy"
+  },
+  {
+    "id": "travel-direct",
+    "title": "Поездки без пересадок",
+    "instructions": "Выведите назначение и длительность поездок без пересадок, от самой короткой к самой долгой.",
+    "hint": "Ноль в transfers означает прямой маршрут.",
+    "projectTemplate": "travel-direct",
+    "schema": {
+      "tables": [
+        {
+          "id": "trips",
+          "name": "trips",
+          "columns": [
+            {
+              "id": "id",
+              "name": "id",
+              "type": "INTEGER",
+              "primaryKey": true
+            },
+            {
+              "id": "destination",
+              "name": "destination",
+              "type": "TEXT",
+              "primaryKey": false
+            },
+            {
+              "id": "transfers",
+              "name": "transfers",
+              "type": "INTEGER",
+              "primaryKey": false
+            },
+            {
+              "id": "duration_minutes",
+              "name": "duration_minutes",
+              "type": "INTEGER",
+              "primaryKey": false
+            }
+          ]
+        },
+        {
+          "id": "travel_notes",
+          "name": "travel_notes",
+          "columns": [
+            {
+              "id": "id",
+              "name": "id",
+              "type": "INTEGER",
+              "primaryKey": true
+            },
+            {
+              "id": "trip_id",
+              "name": "trip_id",
+              "type": "INTEGER",
+              "primaryKey": false,
+              "references": {
+                "tableId": "trips",
+                "columnId": "id"
+              }
+            },
+            {
+              "id": "note",
+              "name": "note",
+              "type": "TEXT",
+              "primaryKey": false
+            }
+          ]
+        }
+      ]
+    },
+    "data": {
+      "trips": [
+        [
+          1,
+          "Берег",
+          1,
+          35
+        ],
+        [
+          2,
+          "Парк",
+          0,
+          70
+        ],
+        [
+          3,
+          "Озеро",
+          0,
+          45
+        ],
+        [
+          4,
+          "Горы",
+          2,
+          90
+        ],
+        [
+          5,
+          "Сквер",
+          0,
+          22
+        ],
+        [
+          6,
+          "Маяк",
+          1,
+          15
+        ],
+        [
+          7,
+          "Река",
+          0,
+          58
+        ],
+        [
+          8,
+          "Музей",
+          0,
+          31
+        ],
+        [
+          9,
+          "Усадьба",
+          2,
+          80
+        ],
+        [
+          10,
+          "Лес",
+          1,
+          48
+        ],
+        [
+          11,
+          "Башня",
+          0,
+          96
+        ],
+        [
+          12,
+          "Долина",
+          0,
+          110
+        ]
+      ],
+      "travel_notes": [
+        [
+          1,
+          2,
+          "Билет на месте"
+        ],
+        [
+          2,
+          5,
+          "Пешком от остановки"
+        ],
+        [
+          3,
+          7,
+          "Смотровая площадка"
+        ],
+        [
+          4,
+          11,
+          "Вход со двора"
+        ]
+      ]
+    },
+    "referenceSql": "SELECT trips.destination, trips.duration_minutes FROM trips WHERE trips.transfers = 0 ORDER BY trips.duration_minutes ASC",
+    "expectedColumns": [
+      "destination",
+      "duration_minutes"
+    ],
+    "expectedRows": [
+      [
+        "Сквер",
+        22
+      ],
+      [
+        "Музей",
+        31
+      ],
+      [
+        "Озеро",
+        45
+      ],
+      [
+        "Река",
+        58
+      ],
+      [
+        "Парк",
+        70
+      ],
+      [
+        "Башня",
+        96
+      ],
+      [
+        "Долина",
+        110
+      ]
+    ],
+    "referenceQuery": {
+      "tableId": "trips",
+      "fields": [
+        {
+          "tableId": "trips",
+          "columnId": "destination"
+        },
+        {
+          "tableId": "trips",
+          "columnId": "duration_minutes"
+        }
+      ],
+      "sort": {
+        "field": {
+          "tableId": "trips",
+          "columnId": "duration_minutes"
+        },
+        "direction": "ASC"
+      },
+      "filter": {
+        "field": {
+          "tableId": "trips",
+          "columnId": "transfers"
+        },
+        "op": "=",
+        "value": 0
+      }
+    },
+    "difficulty": "medium"
+  },
+  {
+    "id": "garden-temperature",
+    "title": "Холодные грядки",
+    "instructions": "Выведите метку грядки и температуру почвы для значений ниже 12,5 °C. Начните с самой холодной.",
+    "hint": "Введите порог 12.5 через точку. Значение ровно 12.5 исключается.",
+    "projectTemplate": "garden-temperature",
+    "schema": {
+      "tables": [
+        {
+          "id": "beds",
+          "name": "beds",
+          "columns": [
+            {
+              "id": "id",
+              "name": "id",
+              "type": "INTEGER",
+              "primaryKey": true
+            },
+            {
+              "id": "label",
+              "name": "label",
+              "type": "TEXT",
+              "primaryKey": false
+            },
+            {
+              "id": "soil_temp",
+              "name": "soil_temp",
+              "type": "REAL",
+              "primaryKey": false
+            }
+          ]
+        },
+        {
+          "id": "watering_log",
+          "name": "watering_log",
+          "columns": [
+            {
+              "id": "id",
+              "name": "id",
+              "type": "INTEGER",
+              "primaryKey": true
+            },
+            {
+              "id": "bed_id",
+              "name": "bed_id",
+              "type": "INTEGER",
+              "primaryKey": false,
+              "references": {
+                "tableId": "beds",
+                "columnId": "id"
+              }
+            },
+            {
+              "id": "liters",
+              "name": "liters",
+              "type": "REAL",
+              "primaryKey": false
+            }
+          ]
+        }
+      ]
+    },
+    "data": {
+      "beds": [
+        [
+          1,
+          "A",
+          12.5
+        ],
+        [
+          2,
+          "B",
+          11.4
+        ],
+        [
+          3,
+          "C",
+          12.1
+        ],
+        [
+          4,
+          "D",
+          14.2
+        ],
+        [
+          5,
+          "E",
+          12.49
+        ],
+        [
+          6,
+          "F",
+          15.6
+        ],
+        [
+          7,
+          "G",
+          10.8
+        ],
+        [
+          8,
+          "H",
+          12.51
+        ],
+        [
+          9,
+          "I",
+          9.7
+        ],
+        [
+          10,
+          "J",
+          11.9
+        ],
+        [
+          11,
+          "K",
+          13.1
+        ],
+        [
+          12,
+          "L",
+          8.6
+        ]
+      ],
+      "watering_log": [
+        [
+          1,
+          2,
+          2.2
+        ],
+        [
+          2,
+          5,
+          1.8
+        ],
+        [
+          3,
+          9,
+          3.2
+        ],
+        [
+          4,
+          12,
+          2.5
+        ]
+      ]
+    },
+    "referenceSql": "SELECT beds.label, beds.soil_temp FROM beds WHERE beds.soil_temp < 12.5 ORDER BY beds.soil_temp ASC",
+    "expectedColumns": [
+      "label",
+      "soil_temp"
+    ],
+    "expectedRows": [
+      [
+        "L",
+        8.6
+      ],
+      [
+        "I",
+        9.7
+      ],
+      [
+        "G",
+        10.8
+      ],
+      [
+        "B",
+        11.4
+      ],
+      [
+        "J",
+        11.9
+      ],
+      [
+        "C",
+        12.1
+      ],
+      [
+        "E",
+        12.49
+      ]
+    ],
+    "referenceQuery": {
+      "tableId": "beds",
+      "fields": [
+        {
+          "tableId": "beds",
+          "columnId": "label"
+        },
+        {
+          "tableId": "beds",
+          "columnId": "soil_temp"
+        }
+      ],
+      "sort": {
+        "field": {
+          "tableId": "beds",
+          "columnId": "soil_temp"
+        },
+        "direction": "ASC"
+      },
+      "filter": {
+        "field": {
+          "tableId": "beds",
+          "columnId": "soil_temp"
+        },
+        "op": "<",
+        "value": 12.5
+      }
+    },
+    "difficulty": "medium"
+  },
+  {
+    "id": "volunteer-open",
+    "title": "Открытые смены",
+    "instructions": "Выведите название и число мест для смен со статусом open, по убыванию числа мест.",
+    "hint": "Значение open — текстовый статус. Выберите оператор =.",
+    "projectTemplate": "volunteer-open",
+    "schema": {
+      "tables": [
+        {
+          "id": "shifts",
+          "name": "shifts",
+          "columns": [
+            {
+              "id": "id",
+              "name": "id",
+              "type": "INTEGER",
+              "primaryKey": true
+            },
+            {
+              "id": "title",
+              "name": "title",
+              "type": "TEXT",
+              "primaryKey": false
+            },
+            {
+              "id": "status",
+              "name": "status",
+              "type": "TEXT",
+              "primaryKey": false
+            },
+            {
+              "id": "slots",
+              "name": "slots",
+              "type": "INTEGER",
+              "primaryKey": false
+            }
+          ]
+        },
+        {
+          "id": "shift_sites",
+          "name": "shift_sites",
+          "columns": [
+            {
+              "id": "id",
+              "name": "id",
+              "type": "INTEGER",
+              "primaryKey": true
+            },
+            {
+              "id": "shift_id",
+              "name": "shift_id",
+              "type": "INTEGER",
+              "primaryKey": false,
+              "references": {
+                "tableId": "shifts",
+                "columnId": "id"
+              }
+            },
+            {
+              "id": "address",
+              "name": "address",
+              "type": "TEXT",
+              "primaryKey": false
+            }
+          ]
+        },
+        {
+          "id": "site_contacts",
+          "name": "site_contacts",
+          "columns": [
+            {
+              "id": "id",
+              "name": "id",
+              "type": "INTEGER",
+              "primaryKey": true
+            },
+            {
+              "id": "site_id",
+              "name": "site_id",
+              "type": "INTEGER",
+              "primaryKey": false,
+              "references": {
+                "tableId": "shift_sites",
+                "columnId": "id"
+              }
+            },
+            {
+              "id": "role",
+              "name": "role",
+              "type": "TEXT",
+              "primaryKey": false
+            }
+          ]
+        }
+      ]
+    },
+    "data": {
+      "shifts": [
+        [
+          1,
+          "Склад",
+          "closed",
+          9
+        ],
+        [
+          2,
+          "Сад",
+          "open",
+          3
+        ],
+        [
+          3,
+          "Стол помощи",
+          "open",
+          7
+        ],
+        [
+          4,
+          "Доставка",
+          "draft",
+          5
+        ],
+        [
+          5,
+          "Приём книг",
+          "open",
+          12
+        ],
+        [
+          6,
+          "Рассылка",
+          "draft",
+          15
+        ],
+        [
+          7,
+          "Раздача воды",
+          "open",
+          4
+        ],
+        [
+          8,
+          "Выставка",
+          "closed",
+          20
+        ],
+        [
+          9,
+          "Уборка парка",
+          "open",
+          9
+        ],
+        [
+          10,
+          "Дежурство",
+          "closed",
+          14
+        ],
+        [
+          11,
+          "Звонки",
+          "open",
+          1
+        ],
+        [
+          12,
+          "Сбор вещей",
+          "draft",
+          11
+        ]
+      ],
+      "shift_sites": [
+        [
+          1,
+          1,
+          "Склад № 2"
+        ],
+        [
+          2,
+          2,
+          "Сад у школы"
+        ],
+        [
+          3,
+          5,
+          "Читальный зал"
+        ],
+        [
+          4,
+          7,
+          "Площадь"
+        ]
+      ],
+      "site_contacts": [
+        [
+          1,
+          2,
+          "Координатор"
+        ],
+        [
+          2,
+          3,
+          "Библиотекарь"
+        ],
+        [
+          3,
+          4,
+          "Администратор"
+        ]
+      ]
+    },
+    "referenceSql": "SELECT shifts.title, shifts.slots FROM shifts WHERE shifts.status = 'open' ORDER BY shifts.slots DESC",
+    "expectedColumns": [
+      "title",
+      "slots"
+    ],
+    "expectedRows": [
+      [
+        "Приём книг",
+        12
+      ],
+      [
+        "Уборка парка",
+        9
+      ],
+      [
+        "Стол помощи",
+        7
+      ],
+      [
+        "Раздача воды",
+        4
+      ],
+      [
+        "Сад",
+        3
+      ],
+      [
+        "Звонки",
+        1
+      ]
+    ],
+    "referenceQuery": {
+      "tableId": "shifts",
+      "fields": [
+        {
+          "tableId": "shifts",
+          "columnId": "title"
+        },
+        {
+          "tableId": "shifts",
+          "columnId": "slots"
+        }
+      ],
+      "sort": {
+        "field": {
+          "tableId": "shifts",
+          "columnId": "slots"
+        },
+        "direction": "DESC"
+      },
+      "filter": {
+        "field": {
+          "tableId": "shifts",
+          "columnId": "status"
+        },
+        "op": "=",
+        "value": "open"
+      }
+    },
+    "difficulty": "medium"
+  },
+  {
+    "id": "museum-halls",
+    "title": "Экспонаты и залы",
+    "instructions": "Для экспонатов с залом выведите название экспоната и название зала. Отсортируйте по номеру экспоната.",
+    "hint": "Соедините exhibits.hall_id с halls.id. У экспоната без зала совпадения нет.",
+    "projectTemplate": "museum-halls",
+    "schema": {
+      "tables": [
+        {
+          "id": "halls",
+          "name": "halls",
+          "columns": [
+            {
+              "id": "id",
+              "name": "id",
+              "type": "INTEGER",
+              "primaryKey": true
+            },
+            {
+              "id": "name",
+              "name": "name",
+              "type": "TEXT",
+              "primaryKey": false
+            }
+          ]
+        },
+        {
+          "id": "exhibits",
+          "name": "exhibits",
+          "columns": [
+            {
+              "id": "id",
+              "name": "id",
+              "type": "INTEGER",
+              "primaryKey": true
+            },
+            {
+              "id": "title",
+              "name": "title",
+              "type": "TEXT",
+              "primaryKey": false
+            },
+            {
+              "id": "hall_id",
+              "name": "hall_id",
+              "type": "INTEGER",
+              "primaryKey": false,
+              "references": {
+                "tableId": "halls",
+                "columnId": "id"
+              }
+            }
+          ]
+        },
+        {
+          "id": "exhibit_labels",
+          "name": "exhibit_labels",
+          "columns": [
+            {
+              "id": "id",
+              "name": "id",
+              "type": "INTEGER",
+              "primaryKey": true
+            },
+            {
+              "id": "exhibit_id",
+              "name": "exhibit_id",
+              "type": "INTEGER",
+              "primaryKey": false,
+              "references": {
+                "tableId": "exhibits",
+                "columnId": "id"
+              }
+            },
+            {
+              "id": "language",
+              "name": "language",
+              "type": "TEXT",
+              "primaryKey": false
+            }
+          ]
+        }
+      ]
+    },
+    "data": {
+      "halls": [
+        [
+          1,
+          "Северный"
+        ],
+        [
+          2,
+          "Южный"
+        ],
+        [
+          3,
+          "Запасной"
+        ]
+      ],
+      "exhibits": [
+        [
+          1,
+          "Ваза",
+          2
+        ],
+        [
+          2,
+          "Маска",
+          1
+        ],
+        [
+          3,
+          "Панно",
+          1
+        ],
+        [
+          4,
+          "Эскиз",
+          null
+        ],
+        [
+          5,
+          "Монета",
+          3
+        ],
+        [
+          6,
+          "Чертёж",
+          null
+        ],
+        [
+          7,
+          "Кубок",
+          2
+        ],
+        [
+          8,
+          "Икона",
+          3
+        ],
+        [
+          9,
+          "Карта",
+          1
+        ],
+        [
+          10,
+          "Модель",
+          2
+        ],
+        [
+          11,
+          "Браслет",
+          3
+        ]
+      ],
+      "exhibit_labels": [
+        [
+          1,
+          1,
+          "ru"
+        ],
+        [
+          2,
+          1,
+          "en"
+        ],
+        [
+          3,
+          3,
+          "ru"
+        ],
+        [
+          4,
+          9,
+          "ru"
+        ]
+      ]
+    },
+    "referenceSql": "SELECT exhibits.title, halls.name FROM exhibits INNER JOIN halls ON exhibits.hall_id = halls.id ORDER BY exhibits.id ASC",
+    "expectedColumns": [
+      "title",
+      "name"
+    ],
+    "expectedRows": [
+      [
+        "Ваза",
+        "Южный"
+      ],
+      [
+        "Маска",
+        "Северный"
+      ],
+      [
+        "Панно",
+        "Северный"
+      ],
+      [
+        "Монета",
+        "Запасной"
+      ],
+      [
+        "Кубок",
+        "Южный"
+      ],
+      [
+        "Икона",
+        "Запасной"
+      ],
+      [
+        "Карта",
+        "Северный"
+      ],
+      [
+        "Модель",
+        "Южный"
+      ],
+      [
+        "Браслет",
+        "Запасной"
+      ]
+    ],
+    "referenceQuery": {
+      "tableId": "exhibits",
+      "fields": [
+        {
+          "tableId": "exhibits",
+          "columnId": "title"
+        },
+        {
+          "tableId": "halls",
+          "columnId": "name"
+        }
+      ],
+      "sort": {
+        "field": {
+          "tableId": "exhibits",
+          "columnId": "id"
+        },
+        "direction": "ASC"
+      },
+      "join": {
+        "tableId": "halls",
+        "left": {
+          "tableId": "exhibits",
+          "columnId": "hall_id"
+        },
+        "right": {
+          "tableId": "halls",
+          "columnId": "id"
+        }
+      }
+    },
+    "difficulty": "medium"
+  },
+  {
+    "id": "transit-delays",
+    "title": "Задержки рейсов",
+    "instructions": "Выведите номер рейса и задержку для рейсов, задержанных на 10 минут или больше. Начните с наибольшей задержки.",
+    "hint": "Используйте rides: номер — id, задержка — delay. Фильтруйте и сортируйте по delay.",
+    "projectTemplate": "transit-delays",
+    "schema": {
+      "tables": [
+        {
+          "id": "routes",
+          "name": "routes",
+          "columns": [
+            {
+              "id": "id",
+              "name": "id",
+              "type": "INTEGER",
+              "primaryKey": true
+            },
+            {
+              "id": "name",
+              "name": "name",
+              "type": "TEXT",
+              "primaryKey": false
+            }
+          ]
+        },
+        {
+          "id": "rides",
+          "name": "rides",
+          "columns": [
+            {
+              "id": "id",
+              "name": "id",
+              "type": "INTEGER",
+              "primaryKey": true
+            },
+            {
+              "id": "route_id",
+              "name": "route_id",
+              "type": "INTEGER",
+              "primaryKey": false,
+              "references": {
+                "tableId": "routes",
+                "columnId": "id"
+              }
+            },
+            {
+              "id": "delay",
+              "name": "delay",
+              "type": "INTEGER",
+              "primaryKey": false
+            }
+          ]
+        }
+      ]
+    },
+    "data": {
+      "routes": [
+        [
+          1,
+          "Кольцо"
+        ],
+        [
+          2,
+          "Север"
+        ]
+      ],
+      "rides": [
+        [
+          11,
+          2,
+          10
+        ],
+        [
+          12,
+          1,
+          9
+        ],
+        [
+          13,
+          1,
+          16
+        ],
+        [
+          14,
+          2,
+          0
+        ],
+        [
+          15,
+          1,
+          24
+        ],
+        [
+          16,
+          2,
+          1
+        ],
+        [
+          17,
+          1,
+          12
+        ],
+        [
+          18,
+          2,
+          5
+        ],
+        [
+          19,
+          1,
+          30
+        ],
+        [
+          20,
+          2,
+          8
+        ],
+        [
+          21,
+          1,
+          11
+        ],
+        [
+          22,
+          2,
+          2
+        ]
+      ]
+    },
+    "referenceSql": "SELECT rides.id, rides.delay FROM rides WHERE rides.delay >= 10 ORDER BY rides.delay DESC",
+    "expectedColumns": [
+      "id",
+      "delay"
+    ],
+    "expectedRows": [
+      [
+        19,
+        30
+      ],
+      [
+        15,
+        24
+      ],
+      [
+        13,
+        16
+      ],
+      [
+        17,
+        12
+      ],
+      [
+        21,
+        11
+      ],
+      [
+        11,
+        10
+      ]
+    ],
+    "referenceQuery": {
+      "tableId": "rides",
+      "fields": [
+        {
+          "tableId": "rides",
+          "columnId": "id"
+        },
+        {
+          "tableId": "rides",
+          "columnId": "delay"
+        }
+      ],
+      "sort": {
+        "field": {
+          "tableId": "rides",
+          "columnId": "delay"
+        },
+        "direction": "DESC"
+      },
+      "filter": {
+        "field": {
+          "tableId": "rides",
+          "columnId": "delay"
+        },
+        "op": ">=",
+        "value": 10
+      }
+    },
+    "difficulty": "medium"
+  },
+  {
+    "id": "cafe-pastries",
+    "title": "Выпечка в меню",
+    "instructions": "Выведите блюдо, цену и название категории только для выпечки. Отсортируйте по цене от меньшей к большей.",
+    "hint": "Соедините dishes и categories по category_id. Название категории выбирается и фильтруется в categories.",
+    "projectTemplate": "cafe-pastries",
+    "schema": {
+      "tables": [
+        {
+          "id": "categories",
+          "name": "categories",
+          "columns": [
+            {
+              "id": "id",
+              "name": "id",
+              "type": "INTEGER",
+              "primaryKey": true
+            },
+            {
+              "id": "name",
+              "name": "name",
+              "type": "TEXT",
+              "primaryKey": false
+            }
+          ]
+        },
+        {
+          "id": "dishes",
+          "name": "dishes",
+          "columns": [
+            {
+              "id": "id",
+              "name": "id",
+              "type": "INTEGER",
+              "primaryKey": true
+            },
+            {
+              "id": "title",
+              "name": "title",
+              "type": "TEXT",
+              "primaryKey": false
+            },
+            {
+              "id": "category_id",
+              "name": "category_id",
+              "type": "INTEGER",
+              "primaryKey": false,
+              "references": {
+                "tableId": "categories",
+                "columnId": "id"
+              }
+            },
+            {
+              "id": "price",
+              "name": "price",
+              "type": "INTEGER",
+              "primaryKey": false
+            }
+          ]
+        },
+        {
+          "id": "ingredients",
+          "name": "ingredients",
+          "columns": [
+            {
+              "id": "id",
+              "name": "id",
+              "type": "INTEGER",
+              "primaryKey": true
+            },
+            {
+              "id": "name",
+              "name": "name",
+              "type": "TEXT",
+              "primaryKey": false
+            }
+          ]
+        },
+        {
+          "id": "dish_ingredients",
+          "name": "dish_ingredients",
+          "columns": [
+            {
+              "id": "id",
+              "name": "id",
+              "type": "INTEGER",
+              "primaryKey": true
+            },
+            {
+              "id": "dish_id",
+              "name": "dish_id",
+              "type": "INTEGER",
+              "primaryKey": false,
+              "references": {
+                "tableId": "dishes",
+                "columnId": "id"
+              }
+            },
+            {
+              "id": "ingredient_id",
+              "name": "ingredient_id",
+              "type": "INTEGER",
+              "primaryKey": false,
+              "references": {
+                "tableId": "ingredients",
+                "columnId": "id"
+              }
+            }
+          ]
+        },
+        {
+          "id": "menu_notes",
+          "name": "menu_notes",
+          "columns": [
+            {
+              "id": "id",
+              "name": "id",
+              "type": "INTEGER",
+              "primaryKey": true
+            },
+            {
+              "id": "dish_id",
+              "name": "dish_id",
+              "type": "INTEGER",
+              "primaryKey": false,
+              "references": {
+                "tableId": "dishes",
+                "columnId": "id"
+              }
+            },
+            {
+              "id": "note",
+              "name": "note",
+              "type": "TEXT",
+              "primaryKey": false
+            }
+          ]
+        }
+      ]
+    },
+    "data": {
+      "categories": [
+        [
+          1,
+          "Выпечка"
+        ],
+        [
+          2,
+          "Напитки"
+        ],
+        [
+          3,
+          "Десерты"
+        ],
+        [
+          4,
+          "Салаты"
+        ],
+        [
+          5,
+          "Супы"
+        ],
+        [
+          6,
+          "Горячее"
+        ]
+      ],
+      "dishes": [
+        [
+          1,
+          "Чай",
+          2,
+          90
+        ],
+        [
+          2,
+          "Пирог",
+          1,
+          180
+        ],
+        [
+          3,
+          "Булочка",
+          1,
+          120
+        ],
+        [
+          4,
+          "Эспрессо",
+          2,
+          110
+        ],
+        [
+          5,
+          "Круассан",
+          1,
+          210
+        ],
+        [
+          6,
+          "Тарт",
+          3,
+          240
+        ],
+        [
+          7,
+          "Слойка",
+          1,
+          145
+        ],
+        [
+          8,
+          "Капучино",
+          2,
+          230
+        ],
+        [
+          9,
+          "Греческий салат",
+          4,
+          380
+        ],
+        [
+          10,
+          "Чиабатта",
+          1,
+          155
+        ],
+        [
+          11,
+          "Тыквенный суп",
+          5,
+          310
+        ],
+        [
+          12,
+          "Печенье",
+          1,
+          72
+        ],
+        [
+          13,
+          "Омлет",
+          6,
+          295
+        ],
+        [
+          14,
+          "Эклер",
+          3,
+          175
+        ],
+        [
+          15,
+          "Морс",
+          2,
+          135
+        ],
+        [
+          16,
+          "Рогалик",
+          1,
+          95
+        ],
+        [
+          17,
+          "Пита",
+          1,
+          165
+        ],
+        [
+          18,
+          "Салат с рисом",
+          4,
+          280
+        ],
+        [
+          19,
+          "Лапша",
+          6,
+          330
+        ],
+        [
+          20,
+          "Плюшка",
+          1,
+          128
+        ],
+        [
+          21,
+          "Какао",
+          2,
+          170
+        ],
+        [
+          22,
+          "Булочка с маком",
+          1,
+          138
+        ],
+        [
+          23,
+          "Борщ",
+          5,
+          350
+        ],
+        [
+          24,
+          "Кекс",
+          3,
+          195
+        ]
+      ],
+      "ingredients": [
+        [
+          1,
+          "Мука"
+        ],
+        [
+          2,
+          "Масло"
+        ],
+        [
+          3,
+          "Мак"
+        ],
+        [
+          4,
+          "Сахар"
+        ]
+      ],
+      "dish_ingredients": [
+        [
+          1,
+          2,
+          1
+        ],
+        [
+          2,
+          2,
+          4
+        ],
+        [
+          3,
+          3,
+          2
+        ],
+        [
+          4,
+          5,
+          1
+        ],
+        [
+          5,
+          7,
+          2
+        ],
+        [
+          6,
+          22,
+          3
+        ]
+      ],
+      "menu_notes": [
+        [
+          1,
+          5,
+          "Утреннее меню"
+        ],
+        [
+          2,
+          12,
+          "Порционная подача"
+        ],
+        [
+          3,
+          22,
+          "Подаётся тёплой"
+        ]
+      ]
+    },
+    "referenceSql": "SELECT dishes.title, dishes.price, categories.name FROM dishes INNER JOIN categories ON dishes.category_id = categories.id WHERE categories.name = 'Выпечка' ORDER BY dishes.price ASC",
+    "expectedColumns": [
+      "title",
+      "price",
+      "name"
+    ],
+    "expectedRows": [
+      [
+        "Печенье",
+        72,
+        "Выпечка"
+      ],
+      [
+        "Рогалик",
+        95,
+        "Выпечка"
+      ],
+      [
+        "Булочка",
+        120,
+        "Выпечка"
+      ],
+      [
+        "Плюшка",
+        128,
+        "Выпечка"
+      ],
+      [
+        "Булочка с маком",
+        138,
+        "Выпечка"
+      ],
+      [
+        "Слойка",
+        145,
+        "Выпечка"
+      ],
+      [
+        "Чиабатта",
+        155,
+        "Выпечка"
+      ],
+      [
+        "Пита",
+        165,
+        "Выпечка"
+      ],
+      [
+        "Пирог",
+        180,
+        "Выпечка"
+      ],
+      [
+        "Круассан",
+        210,
+        "Выпечка"
+      ]
+    ],
+    "referenceQuery": {
+      "tableId": "dishes",
+      "fields": [
+        {
+          "tableId": "dishes",
+          "columnId": "title"
+        },
+        {
+          "tableId": "dishes",
+          "columnId": "price"
+        },
+        {
+          "tableId": "categories",
+          "columnId": "name"
+        }
+      ],
+      "sort": {
+        "field": {
+          "tableId": "dishes",
+          "columnId": "price"
+        },
+        "direction": "ASC"
+      },
+      "join": {
+        "tableId": "categories",
+        "left": {
+          "tableId": "dishes",
+          "columnId": "category_id"
+        },
+        "right": {
+          "tableId": "categories",
+          "columnId": "id"
+        }
+      },
+      "filter": {
+        "field": {
+          "tableId": "categories",
+          "columnId": "name"
+        },
+        "op": "=",
+        "value": "Выпечка"
+      }
+    },
+    "difficulty": "hard"
+  },
+  {
+    "id": "repair-workshops",
+    "title": "Быстрые работы",
+    "instructions": "Выведите номер заказа и название мастерской для работ длительностью менее 60 минут. Начните с самой быстрой работы.",
+    "hint": "Соедините orders с workshops по workshop_id. Используйте orders.minutes для фильтра и сортировки, хотя его нет среди полей вывода.",
+    "projectTemplate": "repair-workshops",
+    "schema": {
+      "tables": [
+        {
+          "id": "workshops",
+          "name": "workshops",
+          "columns": [
+            {
+              "id": "id",
+              "name": "id",
+              "type": "INTEGER",
+              "primaryKey": true
+            },
+            {
+              "id": "name",
+              "name": "name",
+              "type": "TEXT",
+              "primaryKey": false
+            }
+          ]
+        },
+        {
+          "id": "orders",
+          "name": "orders",
+          "columns": [
+            {
+              "id": "id",
+              "name": "id",
+              "type": "INTEGER",
+              "primaryKey": true
+            },
+            {
+              "id": "workshop_id",
+              "name": "workshop_id",
+              "type": "INTEGER",
+              "primaryKey": false,
+              "references": {
+                "tableId": "workshops",
+                "columnId": "id"
+              }
+            },
+            {
+              "id": "minutes",
+              "name": "minutes",
+              "type": "INTEGER",
+              "primaryKey": false
+            }
+          ]
+        },
+        {
+          "id": "parts",
+          "name": "parts",
+          "columns": [
+            {
+              "id": "id",
+              "name": "id",
+              "type": "INTEGER",
+              "primaryKey": true
+            },
+            {
+              "id": "name",
+              "name": "name",
+              "type": "TEXT",
+              "primaryKey": false
+            }
+          ]
+        },
+        {
+          "id": "order_parts",
+          "name": "order_parts",
+          "columns": [
+            {
+              "id": "id",
+              "name": "id",
+              "type": "INTEGER",
+              "primaryKey": true
+            },
+            {
+              "id": "order_id",
+              "name": "order_id",
+              "type": "INTEGER",
+              "primaryKey": false,
+              "references": {
+                "tableId": "orders",
+                "columnId": "id"
+              }
+            },
+            {
+              "id": "part_id",
+              "name": "part_id",
+              "type": "INTEGER",
+              "primaryKey": false,
+              "references": {
+                "tableId": "parts",
+                "columnId": "id"
+              }
+            },
+            {
+              "id": "quantity",
+              "name": "quantity",
+              "type": "INTEGER",
+              "primaryKey": false
+            }
+          ]
+        }
+      ]
+    },
+    "data": {
+      "workshops": [
+        [
+          1,
+          "Колесо"
+        ],
+        [
+          2,
+          "Контакт"
+        ],
+        [
+          3,
+          "Такт"
+        ],
+        [
+          4,
+          "Мастер"
+        ],
+        [
+          5,
+          "Сигнал"
+        ],
+        [
+          6,
+          "Ритм"
+        ]
+      ],
+      "orders": [
+        [
+          51,
+          1,
+          30
+        ],
+        [
+          52,
+          2,
+          60
+        ],
+        [
+          53,
+          1,
+          80
+        ],
+        [
+          54,
+          2,
+          45
+        ],
+        [
+          55,
+          3,
+          12
+        ],
+        [
+          56,
+          4,
+          75
+        ],
+        [
+          57,
+          1,
+          15
+        ],
+        [
+          58,
+          5,
+          59
+        ],
+        [
+          59,
+          6,
+          140
+        ],
+        [
+          60,
+          3,
+          61
+        ],
+        [
+          61,
+          1,
+          24
+        ],
+        [
+          62,
+          4,
+          89
+        ],
+        [
+          63,
+          2,
+          11
+        ],
+        [
+          64,
+          5,
+          31
+        ],
+        [
+          65,
+          6,
+          48
+        ],
+        [
+          66,
+          4,
+          90
+        ],
+        [
+          67,
+          3,
+          22
+        ],
+        [
+          68,
+          1,
+          57
+        ],
+        [
+          69,
+          2,
+          110
+        ],
+        [
+          70,
+          6,
+          26
+        ],
+        [
+          71,
+          4,
+          33
+        ],
+        [
+          72,
+          5,
+          19
+        ],
+        [
+          73,
+          3,
+          70
+        ],
+        [
+          74,
+          2,
+          37
+        ]
+      ],
+      "parts": [
+        [
+          1,
+          "Клемма"
+        ],
+        [
+          2,
+          "Винт"
+        ],
+        [
+          3,
+          "Подшипник"
+        ],
+        [
+          4,
+          "Шайба"
+        ]
+      ],
+      "order_parts": [
+        [
+          1,
+          51,
+          2,
+          4
+        ],
+        [
+          2,
+          52,
+          1,
+          1
+        ],
+        [
+          3,
+          54,
+          3,
+          1
+        ],
+        [
+          4,
+          56,
+          4,
+          2
+        ],
+        [
+          5,
+          61,
+          2,
+          2
+        ],
+        [
+          6,
+          70,
+          1,
+          3
+        ]
+      ]
+    },
+    "referenceSql": "SELECT orders.id, workshops.name FROM orders INNER JOIN workshops ON orders.workshop_id = workshops.id WHERE orders.minutes < 60 ORDER BY orders.minutes ASC",
+    "expectedColumns": [
+      "id",
+      "name"
+    ],
+    "expectedRows": [
+      [
+        63,
+        "Контакт"
+      ],
+      [
+        55,
+        "Такт"
+      ],
+      [
+        57,
+        "Колесо"
+      ],
+      [
+        72,
+        "Сигнал"
+      ],
+      [
+        67,
+        "Такт"
+      ],
+      [
+        61,
+        "Колесо"
+      ],
+      [
+        70,
+        "Ритм"
+      ],
+      [
+        51,
+        "Колесо"
+      ],
+      [
+        64,
+        "Сигнал"
+      ],
+      [
+        71,
+        "Мастер"
+      ],
+      [
+        74,
+        "Контакт"
+      ],
+      [
+        54,
+        "Контакт"
+      ],
+      [
+        65,
+        "Ритм"
+      ],
+      [
+        68,
+        "Колесо"
+      ],
+      [
+        58,
+        "Сигнал"
+      ]
+    ],
+    "referenceQuery": {
+      "tableId": "orders",
+      "fields": [
+        {
+          "tableId": "orders",
+          "columnId": "id"
+        },
+        {
+          "tableId": "workshops",
+          "columnId": "name"
+        }
+      ],
+      "sort": {
+        "field": {
+          "tableId": "orders",
+          "columnId": "minutes"
+        },
+        "direction": "ASC"
+      },
+      "join": {
+        "tableId": "workshops",
+        "left": {
+          "tableId": "orders",
+          "columnId": "workshop_id"
+        },
+        "right": {
+          "tableId": "workshops",
+          "columnId": "id"
+        }
+      },
+      "filter": {
+        "field": {
+          "tableId": "orders",
+          "columnId": "minutes"
+        },
+        "op": "<",
+        "value": 60
+      }
+    },
+    "difficulty": "hard"
+  },
+  {
+    "id": "recycling-glass",
+    "title": "Приём стекла",
+    "instructions": "Выведите пункт и вес каждой партии стекла. Сначала покажите более тяжёлые партии. Одинаковые строки для разных партий сохраните.",
+    "hint": "Выберите stations как основную таблицу, присоедините batches по station_id. Фильтруйте batches.material по glass.",
+    "projectTemplate": "recycling-glass",
+    "schema": {
+      "tables": [
+        {
+          "id": "stations",
+          "name": "stations",
+          "columns": [
+            {
+              "id": "id",
+              "name": "id",
+              "type": "INTEGER",
+              "primaryKey": true
+            },
+            {
+              "id": "name",
+              "name": "name",
+              "type": "TEXT",
+              "primaryKey": false
+            }
+          ]
+        },
+        {
+          "id": "batches",
+          "name": "batches",
+          "columns": [
+            {
+              "id": "id",
+              "name": "id",
+              "type": "INTEGER",
+              "primaryKey": true
+            },
+            {
+              "id": "station_id",
+              "name": "station_id",
+              "type": "INTEGER",
+              "primaryKey": false,
+              "references": {
+                "tableId": "stations",
+                "columnId": "id"
+              }
+            },
+            {
+              "id": "material",
+              "name": "material",
+              "type": "TEXT",
+              "primaryKey": false
+            },
+            {
+              "id": "kg",
+              "name": "kg",
+              "type": "REAL",
+              "primaryKey": false
+            }
+          ]
+        },
+        {
+          "id": "materials",
+          "name": "materials",
+          "columns": [
+            {
+              "id": "id",
+              "name": "id",
+              "type": "INTEGER",
+              "primaryKey": true
+            },
+            {
+              "id": "name",
+              "name": "name",
+              "type": "TEXT",
+              "primaryKey": false
+            }
+          ]
+        },
+        {
+          "id": "station_rules",
+          "name": "station_rules",
+          "columns": [
+            {
+              "id": "id",
+              "name": "id",
+              "type": "INTEGER",
+              "primaryKey": true
+            },
+            {
+              "id": "station_id",
+              "name": "station_id",
+              "type": "INTEGER",
+              "primaryKey": false,
+              "references": {
+                "tableId": "stations",
+                "columnId": "id"
+              }
+            },
+            {
+              "id": "material_id",
+              "name": "material_id",
+              "type": "INTEGER",
+              "primaryKey": false,
+              "references": {
+                "tableId": "materials",
+                "columnId": "id"
+              }
+            }
+          ]
+        },
+        {
+          "id": "inspection_log",
+          "name": "inspection_log",
+          "columns": [
+            {
+              "id": "id",
+              "name": "id",
+              "type": "INTEGER",
+              "primaryKey": true
+            },
+            {
+              "id": "batch_id",
+              "name": "batch_id",
+              "type": "INTEGER",
+              "primaryKey": false,
+              "references": {
+                "tableId": "batches",
+                "columnId": "id"
+              }
+            },
+            {
+              "id": "status",
+              "name": "status",
+              "type": "TEXT",
+              "primaryKey": false
+            }
+          ]
+        }
+      ]
+    },
+    "data": {
+      "stations": [
+        [
+          1,
+          "Север"
+        ],
+        [
+          2,
+          "Центр"
+        ],
+        [
+          3,
+          "Берег"
+        ],
+        [
+          4,
+          "Запад"
+        ],
+        [
+          5,
+          "Рынок"
+        ],
+        [
+          6,
+          "Восток"
+        ]
+      ],
+      "batches": [
+        [
+          1,
+          1,
+          "glass",
+          7.5
+        ],
+        [
+          2,
+          2,
+          "paper",
+          11
+        ],
+        [
+          3,
+          2,
+          "glass",
+          9
+        ],
+        [
+          4,
+          1,
+          "glass",
+          7.5
+        ],
+        [
+          5,
+          3,
+          "glass",
+          12.4
+        ],
+        [
+          6,
+          4,
+          "paper",
+          11.9
+        ],
+        [
+          7,
+          5,
+          "glass",
+          8.6
+        ],
+        [
+          8,
+          6,
+          "plastic",
+          3.3
+        ],
+        [
+          9,
+          3,
+          "glass",
+          7.1
+        ],
+        [
+          10,
+          4,
+          "glass",
+          9.2
+        ],
+        [
+          11,
+          5,
+          "paper",
+          6.1
+        ],
+        [
+          12,
+          6,
+          "glass",
+          15.5
+        ],
+        [
+          13,
+          1,
+          "plastic",
+          8
+        ],
+        [
+          14,
+          2,
+          "glass",
+          6.4
+        ],
+        [
+          15,
+          3,
+          "paper",
+          1.3
+        ],
+        [
+          16,
+          4,
+          "glass",
+          6.8
+        ],
+        [
+          17,
+          5,
+          "glass",
+          5.5
+        ],
+        [
+          18,
+          6,
+          "paper",
+          10
+        ],
+        [
+          19,
+          1,
+          "glass",
+          7.5
+        ],
+        [
+          20,
+          2,
+          "plastic",
+          4
+        ],
+        [
+          21,
+          3,
+          "glass",
+          5.1
+        ],
+        [
+          22,
+          4,
+          "plastic",
+          5
+        ],
+        [
+          23,
+          5,
+          "glass",
+          9.4
+        ],
+        [
+          24,
+          6,
+          "glass",
+          9.5
+        ]
+      ],
+      "materials": [
+        [
+          1,
+          "Стекло"
+        ],
+        [
+          2,
+          "Бумага"
+        ],
+        [
+          3,
+          "Пластик"
+        ],
+        [
+          4,
+          "Металл"
+        ]
+      ],
+      "station_rules": [
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          3,
+          3,
+          1
+        ],
+        [
+          4,
+          4,
+          1
+        ],
+        [
+          5,
+          5,
+          3
+        ],
+        [
+          6,
+          6,
+          1
+        ]
+      ],
+      "inspection_log": [
+        [
+          1,
+          2,
+          "Принята"
+        ],
+        [
+          2,
+          8,
+          "Проверена"
+        ],
+        [
+          3,
+          15,
+          "Принята"
+        ]
+      ]
+    },
+    "referenceSql": "SELECT stations.name, batches.kg FROM stations INNER JOIN batches ON batches.station_id = stations.id WHERE batches.material = 'glass' ORDER BY batches.kg DESC",
+    "expectedColumns": [
+      "name",
+      "kg"
+    ],
+    "expectedRows": [
+      [
+        "Восток",
+        15.5
+      ],
+      [
+        "Берег",
+        12.4
+      ],
+      [
+        "Восток",
+        9.5
+      ],
+      [
+        "Рынок",
+        9.4
+      ],
+      [
+        "Запад",
+        9.2
+      ],
+      [
+        "Центр",
+        9
+      ],
+      [
+        "Рынок",
+        8.6
+      ],
+      [
+        "Север",
+        7.5
+      ],
+      [
+        "Север",
+        7.5
+      ],
+      [
+        "Север",
+        7.5
+      ],
+      [
+        "Берег",
+        7.1
+      ],
+      [
+        "Запад",
+        6.8
+      ],
+      [
+        "Центр",
+        6.4
+      ],
+      [
+        "Рынок",
+        5.5
+      ],
+      [
+        "Берег",
+        5.1
+      ]
+    ],
+    "referenceQuery": {
+      "tableId": "stations",
+      "fields": [
+        {
+          "tableId": "stations",
+          "columnId": "name"
+        },
+        {
+          "tableId": "batches",
+          "columnId": "kg"
+        }
+      ],
+      "sort": {
+        "field": {
+          "tableId": "batches",
+          "columnId": "kg"
+        },
+        "direction": "DESC"
+      },
+      "join": {
+        "tableId": "batches",
+        "left": {
+          "tableId": "batches",
+          "columnId": "station_id"
+        },
+        "right": {
+          "tableId": "stations",
+          "columnId": "id"
+        }
+      },
+      "filter": {
+        "field": {
+          "tableId": "batches",
+          "columnId": "material"
+        },
+        "op": "=",
+        "value": "glass"
+      }
+    },
+    "difficulty": "hard"
+  },
+  {
+    "id": "delivery-late",
+    "title": "Посылки с просрочкой",
+    "instructions": "Выведите номер посылки, число дней просрочки и пункт выдачи для посылок с положительной просрочкой. Начните с наибольшей просрочки.",
+    "hint": "Выберите parcels и присоедините pickups. Сравните days_late с нулём и сортируйте его по убыванию.",
+    "projectTemplate": "delivery-late",
+    "schema": {
+      "tables": [
+        {
+          "id": "pickups",
+          "name": "pickups",
+          "columns": [
+            {
+              "id": "id",
+              "name": "id",
+              "type": "INTEGER",
+              "primaryKey": true
+            },
+            {
+              "id": "name",
+              "name": "name",
+              "type": "TEXT",
+              "primaryKey": false
+            }
+          ]
+        },
+        {
+          "id": "parcels",
+          "name": "parcels",
+          "columns": [
+            {
+              "id": "id",
+              "name": "id",
+              "type": "INTEGER",
+              "primaryKey": true
+            },
+            {
+              "id": "pickup_id",
+              "name": "pickup_id",
+              "type": "INTEGER",
+              "primaryKey": false,
+              "references": {
+                "tableId": "pickups",
+                "columnId": "id"
+              }
+            },
+            {
+              "id": "days_late",
+              "name": "days_late",
+              "type": "INTEGER",
+              "primaryKey": false
+            }
+          ]
+        },
+        {
+          "id": "couriers",
+          "name": "couriers",
+          "columns": [
+            {
+              "id": "id",
+              "name": "id",
+              "type": "INTEGER",
+              "primaryKey": true
+            },
+            {
+              "id": "label",
+              "name": "label",
+              "type": "TEXT",
+              "primaryKey": false
+            }
+          ]
+        },
+        {
+          "id": "parcel_runs",
+          "name": "parcel_runs",
+          "columns": [
+            {
+              "id": "id",
+              "name": "id",
+              "type": "INTEGER",
+              "primaryKey": true
+            },
+            {
+              "id": "parcel_id",
+              "name": "parcel_id",
+              "type": "INTEGER",
+              "primaryKey": false,
+              "references": {
+                "tableId": "parcels",
+                "columnId": "id"
+              }
+            },
+            {
+              "id": "courier_id",
+              "name": "courier_id",
+              "type": "INTEGER",
+              "primaryKey": false,
+              "references": {
+                "tableId": "couriers",
+                "columnId": "id"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "data": {
+      "pickups": [
+        [
+          1,
+          "Вокзал"
+        ],
+        [
+          2,
+          "Площадь"
+        ],
+        [
+          3,
+          "Парк"
+        ],
+        [
+          4,
+          "Порт"
+        ],
+        [
+          5,
+          "Центр"
+        ],
+        [
+          6,
+          "Север"
+        ]
+      ],
+      "parcels": [
+        [
+          101,
+          1,
+          1
+        ],
+        [
+          102,
+          2,
+          0
+        ],
+        [
+          103,
+          1,
+          -1
+        ],
+        [
+          104,
+          2,
+          3
+        ],
+        [
+          105,
+          3,
+          7
+        ],
+        [
+          106,
+          4,
+          0
+        ],
+        [
+          107,
+          5,
+          2
+        ],
+        [
+          108,
+          6,
+          -2
+        ],
+        [
+          109,
+          3,
+          12
+        ],
+        [
+          110,
+          4,
+          4
+        ],
+        [
+          111,
+          5,
+          0
+        ],
+        [
+          112,
+          6,
+          5
+        ],
+        [
+          113,
+          1,
+          -1
+        ],
+        [
+          114,
+          2,
+          9
+        ],
+        [
+          115,
+          3,
+          0
+        ],
+        [
+          116,
+          4,
+          -3
+        ],
+        [
+          117,
+          5,
+          11
+        ],
+        [
+          118,
+          6,
+          -1
+        ],
+        [
+          119,
+          1,
+          13
+        ],
+        [
+          120,
+          2,
+          0
+        ],
+        [
+          121,
+          3,
+          6
+        ],
+        [
+          122,
+          4,
+          14
+        ],
+        [
+          123,
+          5,
+          -2
+        ],
+        [
+          124,
+          6,
+          8
+        ]
+      ],
+      "couriers": [
+        [
+          1,
+          "Бригада А"
+        ],
+        [
+          2,
+          "Бригада Б"
+        ],
+        [
+          3,
+          "Бригада В"
+        ],
+        [
+          4,
+          "Бригада Г"
+        ]
+      ],
+      "parcel_runs": [
+        [
+          1,
+          101,
+          1
+        ],
+        [
+          2,
+          102,
+          2
+        ],
+        [
+          3,
+          105,
+          3
+        ],
+        [
+          4,
+          107,
+          4
+        ],
+        [
+          5,
+          108,
+          4
+        ],
+        [
+          6,
+          111,
+          1
+        ]
+      ]
+    },
+    "referenceSql": "SELECT parcels.id, parcels.days_late, pickups.name FROM parcels INNER JOIN pickups ON parcels.pickup_id = pickups.id WHERE parcels.days_late > 0 ORDER BY parcels.days_late DESC",
+    "expectedColumns": [
+      "id",
+      "days_late",
+      "name"
+    ],
+    "expectedRows": [
+      [
+        122,
+        14,
+        "Порт"
+      ],
+      [
+        119,
+        13,
+        "Вокзал"
+      ],
+      [
+        109,
+        12,
+        "Парк"
+      ],
+      [
+        117,
+        11,
+        "Центр"
+      ],
+      [
+        114,
+        9,
+        "Площадь"
+      ],
+      [
+        124,
+        8,
+        "Север"
+      ],
+      [
+        105,
+        7,
+        "Парк"
+      ],
+      [
+        121,
+        6,
+        "Парк"
+      ],
+      [
+        112,
+        5,
+        "Север"
+      ],
+      [
+        110,
+        4,
+        "Порт"
+      ],
+      [
+        104,
+        3,
+        "Площадь"
+      ],
+      [
+        107,
+        2,
+        "Центр"
+      ],
+      [
+        101,
+        1,
+        "Вокзал"
+      ]
+    ],
+    "referenceQuery": {
+      "tableId": "parcels",
+      "fields": [
+        {
+          "tableId": "parcels",
+          "columnId": "id"
+        },
+        {
+          "tableId": "parcels",
+          "columnId": "days_late"
+        },
+        {
+          "tableId": "pickups",
+          "columnId": "name"
+        }
+      ],
+      "sort": {
+        "field": {
+          "tableId": "parcels",
+          "columnId": "days_late"
+        },
+        "direction": "DESC"
+      },
+      "join": {
+        "tableId": "pickups",
+        "left": {
+          "tableId": "parcels",
+          "columnId": "pickup_id"
+        },
+        "right": {
+          "tableId": "pickups",
+          "columnId": "id"
+        }
+      },
+      "filter": {
+        "field": {
+          "tableId": "parcels",
+          "columnId": "days_late"
+        },
+        "op": ">",
+        "value": 0
+      }
+    },
+    "difficulty": "hard"
+  },
+  {
+    "id": "energy-readings",
+    "title": "Высокий расход",
+    "instructions": "Выведите номер замера и комнату для замеров с расходом от 2.5 кВт·ч, начиная с наибольшего расхода.",
+    "hint": "Комнату определите через readings.room_id. Для порога используйте >= и число 2.5.",
+    "projectTemplate": "energy-readings",
+    "schema": {
+      "tables": [
+        {
+          "id": "rooms",
+          "name": "rooms",
+          "columns": [
+            {
+              "id": "id",
+              "name": "id",
+              "type": "INTEGER",
+              "primaryKey": true
+            },
+            {
+              "id": "name",
+              "name": "name",
+              "type": "TEXT",
+              "primaryKey": false
+            }
+          ]
+        },
+        {
+          "id": "readings",
+          "name": "readings",
+          "columns": [
+            {
+              "id": "id",
+              "name": "id",
+              "type": "INTEGER",
+              "primaryKey": true
+            },
+            {
+              "id": "room_id",
+              "name": "room_id",
+              "type": "INTEGER",
+              "primaryKey": false,
+              "references": {
+                "tableId": "rooms",
+                "columnId": "id"
+              }
+            },
+            {
+              "id": "kwh",
+              "name": "kwh",
+              "type": "REAL",
+              "primaryKey": false
+            }
+          ]
+        },
+        {
+          "id": "meter_types",
+          "name": "meter_types",
+          "columns": [
+            {
+              "id": "id",
+              "name": "id",
+              "type": "INTEGER",
+              "primaryKey": true
+            },
+            {
+              "id": "label",
+              "name": "label",
+              "type": "TEXT",
+              "primaryKey": false
+            }
+          ]
+        },
+        {
+          "id": "meters",
+          "name": "meters",
+          "columns": [
+            {
+              "id": "id",
+              "name": "id",
+              "type": "INTEGER",
+              "primaryKey": true
+            },
+            {
+              "id": "room_id",
+              "name": "room_id",
+              "type": "INTEGER",
+              "primaryKey": false,
+              "references": {
+                "tableId": "rooms",
+                "columnId": "id"
+              }
+            },
+            {
+              "id": "type_id",
+              "name": "type_id",
+              "type": "INTEGER",
+              "primaryKey": false,
+              "references": {
+                "tableId": "meter_types",
+                "columnId": "id"
+              }
+            }
+          ]
+        },
+        {
+          "id": "meter_checks",
+          "name": "meter_checks",
+          "columns": [
+            {
+              "id": "id",
+              "name": "id",
+              "type": "INTEGER",
+              "primaryKey": true
+            },
+            {
+              "id": "meter_id",
+              "name": "meter_id",
+              "type": "INTEGER",
+              "primaryKey": false,
+              "references": {
+                "tableId": "meters",
+                "columnId": "id"
+              }
+            },
+            {
+              "id": "check_day",
+              "name": "check_day",
+              "type": "TEXT",
+              "primaryKey": false
+            }
+          ]
+        }
+      ]
+    },
+    "data": {
+      "rooms": [
+        [
+          1,
+          "Кухня"
+        ],
+        [
+          2,
+          "Мастерская"
+        ],
+        [
+          3,
+          "Гостиная"
+        ],
+        [
+          4,
+          "Кабинет"
+        ],
+        [
+          5,
+          "Коридор"
+        ],
+        [
+          6,
+          "Кладовая"
+        ]
+      ],
+      "readings": [
+        [
+          1,
+          1,
+          2.4
+        ],
+        [
+          2,
+          1,
+          2.5
+        ],
+        [
+          3,
+          2,
+          4.2
+        ],
+        [
+          4,
+          2,
+          1.1
+        ],
+        [
+          5,
+          3,
+          2.49
+        ],
+        [
+          6,
+          4,
+          2.51
+        ],
+        [
+          7,
+          5,
+          3.8
+        ],
+        [
+          8,
+          6,
+          0.2
+        ],
+        [
+          9,
+          3,
+          5.1
+        ],
+        [
+          10,
+          4,
+          1.9
+        ],
+        [
+          11,
+          5,
+          2.3
+        ],
+        [
+          12,
+          6,
+          4.3
+        ],
+        [
+          13,
+          1,
+          6.2
+        ],
+        [
+          14,
+          2,
+          1.7
+        ],
+        [
+          15,
+          3,
+          3.3
+        ],
+        [
+          16,
+          4,
+          2.8
+        ],
+        [
+          17,
+          5,
+          0.9
+        ],
+        [
+          18,
+          6,
+          3.9
+        ],
+        [
+          19,
+          1,
+          4.8
+        ],
+        [
+          20,
+          2,
+          7.2
+        ],
+        [
+          21,
+          3,
+          2.1
+        ],
+        [
+          22,
+          4,
+          3.1
+        ],
+        [
+          23,
+          5,
+          4.1
+        ],
+        [
+          24,
+          6,
+          1.3
+        ]
+      ],
+      "meter_types": [
+        [
+          1,
+          "Однофазный"
+        ],
+        [
+          2,
+          "Трёхфазный"
+        ],
+        [
+          3,
+          "Розеточный"
+        ],
+        [
+          4,
+          "Контрольный"
+        ]
+      ],
+      "meters": [
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          3,
+          3,
+          1
+        ],
+        [
+          4,
+          4,
+          3
+        ],
+        [
+          5,
+          5,
+          4
+        ],
+        [
+          6,
+          6,
+          1
+        ]
+      ],
+      "meter_checks": [
+        [
+          1,
+          1,
+          "2026-11-02"
+        ],
+        [
+          2,
+          2,
+          "2026-11-04"
+        ],
+        [
+          3,
+          4,
+          "2026-11-06"
+        ]
+      ]
+    },
+    "referenceSql": "SELECT readings.id, rooms.name FROM readings INNER JOIN rooms ON readings.room_id = rooms.id WHERE readings.kwh >= 2.5 ORDER BY readings.kwh DESC",
+    "expectedColumns": [
+      "id",
+      "name"
+    ],
+    "expectedRows": [
+      [
+        20,
+        "Мастерская"
+      ],
+      [
+        13,
+        "Кухня"
+      ],
+      [
+        9,
+        "Гостиная"
+      ],
+      [
+        19,
+        "Кухня"
+      ],
+      [
+        12,
+        "Кладовая"
+      ],
+      [
+        3,
+        "Мастерская"
+      ],
+      [
+        23,
+        "Коридор"
+      ],
+      [
+        18,
+        "Кладовая"
+      ],
+      [
+        7,
+        "Коридор"
+      ],
+      [
+        15,
+        "Гостиная"
+      ],
+      [
+        22,
+        "Кабинет"
+      ],
+      [
+        16,
+        "Кабинет"
+      ],
+      [
+        6,
+        "Кабинет"
+      ],
+      [
+        2,
+        "Кухня"
+      ]
+    ],
+    "referenceQuery": {
+      "tableId": "readings",
+      "fields": [
+        {
+          "tableId": "readings",
+          "columnId": "id"
+        },
+        {
+          "tableId": "rooms",
+          "columnId": "name"
+        }
+      ],
+      "sort": {
+        "field": {
+          "tableId": "readings",
+          "columnId": "kwh"
+        },
+        "direction": "DESC"
+      },
+      "join": {
+        "tableId": "rooms",
+        "left": {
+          "tableId": "readings",
+          "columnId": "room_id"
+        },
+        "right": {
+          "tableId": "rooms",
+          "columnId": "id"
+        }
+      },
+      "filter": {
+        "field": {
+          "tableId": "readings",
+          "columnId": "kwh"
+        },
+        "op": ">=",
+        "value": 2.5
+      }
+    },
+    "difficulty": "hard"
+  }
+]

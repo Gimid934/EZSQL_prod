@@ -1,0 +1,20 @@
+{
+  "tables": [
+    {
+      "id": "department-table",
+      "name": "departments",
+      "columns": [
+        {"id": "department-code", "name": "code", "type": "TEXT", "primaryKey": true}
+      ]
+    },
+    {
+      "id": "course-table",
+      "name": "courses",
+      "columns": [
+        {"id": "course-id", "name": "id", "type": "INTEGER", "primaryKey": true},
+        {"id": "department-link", "name": "department_code", "type": "TEXT", "primaryKey": false,
+         "references": {"tableId": "department-table", "columnId": "department-code"}}
+      ]
+    }
+  ]
+}

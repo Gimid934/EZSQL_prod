@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="api-base" content="http://127.0.0.1:8000">
+  <title>EZ SQL · Учебная среда</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="schema.js" defer></script>
+  <script src="api.js" defer></script>
+  <script src="workspace-api.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <strong>EZ<span>SQL</span></strong>
+    <nav aria-label="Разделы">
+      <a href="#home" data-page="home" aria-current="page">Главная</a>
+      <a href="#tasks" data-page="tasks">Задания</a>
+      <a href="#workspace" data-page="workspace">Конструктор БД</a>
+      <a href="#reference" data-page="reference">Справочник по SQL</a>
+    </nav>
+  </header>
+  <main>
+    <section id="home" class="view home-layout">
+      <div class="hero">
+        <h1>Изучайте базы данных на практике</h1>
+        <p>EZ SQL помогает разобраться в устройстве баз данных. Начните со схемы «Университет» и проследите, как студенты связаны со своими группами.</p>
+        <ul class="home-features">
+          <li><strong>Соберите схему.</strong> Добавьте таблицы и поля с типами TEXT, INTEGER и REAL.</li>
+          <li><strong>Проследите связи.</strong> Стрелки показывают, к какому полю ведёт внешний ключ.</li>
+          <li><strong>Попрактикуйтесь.</strong> Откройте задание «Студенты и группы» в конструкторе.</li>
+        </ul>
+        <div class="hero-actions">
+          <a class="button" href="#workspace">Открыть конструктор</a>
+          <a class="button secondary" href="#tasks">Перейти к заданиям</a>
+        </div>
+      </div>
+      <svg class="home-diagram" viewBox="0 0 480 380" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="database-fill" x2="0" y2="1">
+            <stop stop-color="#f6f8ff"/>
+            <stop offset="1" stop-color="#ccd7ff"/>
+          </linearGradient>
+          <symbol id="database-icon" viewBox="0 0 120 102">
+            <g stroke="#4457b7" stroke-width="2.5">
+              <path d="M5 22v58c0 12 25 21 55 21s55-9 55-21V22" fill="url(#database-fill)"/>
+              <path d="M5 42c0 12 25 21 55 21s55-9 55-21M5 61c0 12 25 21 55 21s55-9 55-21" fill="none"/>
+              <ellipse cx="60" cy="22" rx="55" ry="20" fill="#e1e8ff"/>
+            </g>
+          </symbol>
+          <marker id="home-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M1 1l7 4-7 4" fill="none" stroke="#6674c9" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </marker>
+        </defs>
+        <ellipse cx="240" cy="332" rx="192" ry="24" fill="#e8edfb"/>
+        <g fill="none" stroke="#6674c9" stroke-width="3" marker-end="url(#home-arrow)">
+          <path d="M240 176v14q0 12-12 12H130q-12 0-12 12v23"/>
+          <path d="M240 176v14q0 12 12 12h98q12 0 12 12v23"/>
+        </g>
+        <use href="#database-icon" x="146" y="12" width="188" height="160"/>
+        <use href="#database-icon" x="65" y="248" width="106" height="90"/>
+        <use href="#database-icon" x="309" y="248" width="106" height="90"/>
+      </svg>
+    </section>
+    <section id="tasks" class="view" hidden>
+      <h1>Задания</h1>
+      <p id="lessons-status" role="status"></p>
+      <button id="reload-lessons" type="button" class="secondary">Обновить задания</button>
+      <div id="lesson-catalog" class="lesson-catalog"></div>
+    </section>
+    <section id="workspace" class="view" hidden>
+      <header class="task-strip">
+        <h1 id="workspace-title">Университет</h1>
+        <p id="workspace-description">Добавьте таблицу или изучите связи готовой схемы.</p>
+        <a id="back-to-tasks" href="#tasks" hidden>← К заданиям</a>
+      </header>
+      <div class="workspace">
+      <aside id="task-sidebar" class="task-sidebar" aria-label="Боковая панель конструктора">
+        <div class="sql-heading">
+          <label for="schema-sql">SQL - таблица</label>
+          <button type="button" class="secondary" data-copy-sql="schema-sql">Копировать</button>
+        </div>
+        <textarea id="schema-sql" class="sql-preview" readonly spellcheck="false" wrap="off" rows="12"></textarea>
+        <p id="schema-sql-status" class="sql-copy-status" role="status"></p>
+        <p id="schema-preview-status" role="status"></p>
+        <button id="retry-schema-preview" type="button" class="secondary" hidden>Повторить предпросмотр</button>
+        <div class="sql-heading">
+          <label for="query-sql">SQL - запрос</label>
+          <button type="button" class="secondary" data-copy-sql="query-sql">Копировать</button>
+        </div>
+        <textarea id="query-sql" class="sql-preview" readonly spellcheck="false" wrap="off" rows="12"></textarea>
+        <p id="query-sql-status" class="sql-copy-status" role="status"></p>
+        <div id="task-tools"></div>
+      </aside>
+      <div class="work-area">
+        <div id="project-controls" class="project-controls">
+          <label>Сохранённые проекты <select id="projects"></select></label>
+          <button id="open-project" type="button" class="secondary">Открыть</button>
+          <button id="create-project" type="button" class="secondary">Создать проект</button>
+          <button id="rename-project" type="button" class="secondary" disabled>Переименовать</button>
+          <button id="save-project" type="button" disabled>Сохранить схему</button>
+          <button id="reload-projects" type="button" class="secondary">Обновить список</button>
+        </div>
+        <p id="project-status" role="status"></p>
+        <p id="deletion-draft-banner" class="deletion-banner" role="status" hidden>
+          <strong>В черновике есть удаления.</strong> До сохранения их можно отменить кнопкой «Отменить правку». Если удаляемые таблицы или поля содержат данные, при сохранении потребуется подтвердить их безвозвратное удаление.
+        </p>
+        <div class="canvas-heading">
+          <h2>Схема базы данных</h2>
+          <div class="zoom-controls">
+            <button type="button" id="zoom-out" aria-label="Уменьшить масштаб">−</button>
+            <button type="button" id="zoom-reset" aria-label="Восстановить масштаб">100%</button>
+            <button type="button" id="zoom-in" aria-label="Увеличить масштаб">+</button>
+          </div>
+        </div>
+        <div id="canvas" class="canvas" tabindex="0" aria-label="Рабочее поле схемы">
+          <div id="extent">
+            <div id="tables" class="tables">
+              <svg class="connections" aria-hidden="true">
+                <defs><marker id="fk-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#485bb2"/></marker></defs>
+                <g id="connection-paths"></g>
+              </svg>
+            </div>
+          </div>
+        </div>
+        <div id="palette" class="palette" role="group" aria-label="Инструменты схемы">
+          <button type="button" draggable="true" data-tool="table"><b>⊞</b>Таблица</button>
+          <button type="button" draggable="true" data-tool="courses"><b>▤</b>Шаблон «Курсы»</button>
+          <button type="button" draggable="true" data-tool="TEXT"><b>Aa</b>TEXT</button>
+          <button type="button" draggable="true" data-tool="INTEGER"><b>123</b>INTEGER</button>
+          <button type="button" draggable="true" data-tool="REAL"><b>1.5</b>REAL</button>
+          <button type="button" draggable="true" data-tool="relation"><b>↗</b>Связь FK</button>
+          <button type="button" id="undo-schema" disabled><b>↶</b>Отменить правку</button>
+        </div>
+        <p id="status" role="status">Перетаскивайте таблицы за заголовки, а полотно — за свободное место.</p>
+        <details class="relations"><summary>Связи таблиц</summary><ul id="relations"></ul></details>
+        <section class="query-panel" aria-labelledby="query-title">
+          <h2 id="query-title">Визуальный SELECT</h2>
+          <form id="query-form">
+            <label>Таблица <select id="query-table" required></select></label>
+            <label>Связь JOIN <select id="query-join"></select></label>
+            <fieldset><legend>Поля результата</legend><div id="query-fields"></div></fieldset>
+            <div class="query-options">
+              <label>Поле фильтра <select id="filter-field"></select></label>
+              <label>Условие <select id="filter-op"><option>=</option><option>!=</option><option>&gt;</option><option>&gt;=</option><option>&lt;</option><option>&lt;=</option></select></label>
+              <label>Значение <input id="filter-value"></label>
+              <label>Сортировка <select id="sort-field"></select></label>
+              <label>Порядок <select id="sort-direction"><option value="ASC">По возрастанию</option><option value="DESC">По убыванию</option></select></label>
+              <label>Лимит <input id="query-limit" type="number" min="1" max="100" value="100" required></label>
+            </div>
+            <button id="submit-query" type="submit" disabled>Выполнить SELECT</button>
+          </form>
+          <p id="query-status" role="status"></p>
+          <div id="query-result" hidden>
+            <p id="result-explanation"></p>
+            <div class="result-scroll"><table id="result-table" aria-label="Результат SELECT"></table></div>
+          </div>
+        </section>
+      </div>
+      </div>
+    </section>
+    <section id="reference" class="view sql-reference" hidden>
+      <h1>Справочник по SQL</h1>
+      <p class="reference-intro">SQL позволяет описывать структуру базы данных, читать записи и изменять их. Примеры ниже используют SQLite и учебную схему «Университет». Команды изменения данных и схемы приведены для изучения. Возможности визуального конструктора EZ SQL определяются текущей версией сервиса.</p>
+      <div class="reference-layout">
+        <nav class="reference-index" aria-label="Разделы справочника">
+          <h2>Содержание</h2>
+          <ul>
+            <li><a href="#reference/tables">Таблица, строка и столбец</a></li>
+            <li><a href="#reference/types">Типы и значения</a></li>
+            <li><a href="#reference/create-table">CREATE TABLE и ключи</a></li>
+            <li><a href="#reference/insert">INSERT INTO</a></li>
+            <li><a href="#reference/select">SELECT и FROM</a></li>
+            <li><a href="#reference/aliases">AS и DISTINCT</a></li>
+            <li><a href="#reference/where">WHERE, сравнения и логические условия</a></li>
+            <li><a href="#reference/patterns">IN, BETWEEN и LIKE</a></li>
+            <li><a href="#reference/sort-limit">ORDER BY, ASC, DESC и LIMIT</a></li>
+            <li><a href="#reference/inner-join">INNER JOIN и ON</a></li>
+            <li><a href="#reference/left-join">LEFT JOIN</a></li>
+            <li><a href="#reference/aggregates">COUNT, SUM, AVG, MIN и MAX</a></li>
+            <li><a href="#reference/group-by">GROUP BY и HAVING</a></li>
+            <li><a href="#reference/modify">UPDATE, DELETE и ALTER TABLE</a></li>
+          </ul>
+        </nav>
+        <div class="reference-topics">
+          <article class="reference-topic" aria-labelledby="reference/tables">
+            <h2 id="reference/tables" tabindex="-1">Таблица, строка и столбец</h2>
+            <p>Таблица хранит записи одного вида. В <code>students</code> одна строка соответствует одному студенту, а столбцы <code>name</code>, <code>age</code> и <code>group_id</code> хранят имя, возраст и идентификатор группы. Таблица <code>groups</code> хранит названия групп отдельно: при переименовании группы достаточно изменить одну запись.</p>
+          </article>
+          <article class="reference-topic" aria-labelledby="reference/types">
+            <h2 id="reference/types" tabindex="-1">Типы и значения</h2>
+            <ul><li><code>INTEGER</code> — целые числа, например возраст или идентификатор.</li><li><code>REAL</code> — числа с дробной частью, например <code>12.5</code>. Для точных сумм можно хранить целое число копеек.</li><li><code>TEXT</code> — текст. В SQL строка пишется в одинарных кавычках, например <code>'Анна'</code>. Апостроф внутри строки удваивается: <code>'О''Нил'</code>.</li><li><code>NULL</code> — отсутствующее или неизвестное значение. Для проверки используй <code>IS NULL</code> или <code>IS NOT NULL</code>. Сравнение через <code>= NULL</code> не даёт истинного условия.</li></ul>
+          </article>
+          <article class="reference-topic" aria-labelledby="reference/create-table">
+            <h2 id="reference/create-table" tabindex="-1">CREATE TABLE и ключи</h2>
+            <p><code>CREATE TABLE</code> задаёт таблицу и её столбцы. <code>PRIMARY KEY</code> однозначно определяет строку. <code>FOREIGN KEY</code> вместе с <code>REFERENCES</code> связывает столбец с ключом другой таблицы. <code>NOT NULL</code> требует заполнить поле, а <code>UNIQUE</code> запрещает повторять одинаковые указанные значения.</p>
+            <p><code>group_id</code> ссылается на <code>groups.id</code>. Несколько студентов могут ссылаться на одну группу. В примере столбец допускает <code>NULL</code>, поэтому студент может пока не состоять в группе. В SQLite включи проверку внешних ключей для текущего соединения перед изменением данных.</p>
+            <pre><code><span class="sql-token">PRAGMA</span> foreign_keys <span class="sql-token">=</span> <span class="sql-token">ON</span>;
+
+<span class="sql-token">CREATE TABLE</span> groups (
+  id <span class="sql-token">INTEGER</span> <span class="sql-token">PRIMARY KEY</span>,
+  title <span class="sql-token">TEXT</span> <span class="sql-token">NOT NULL</span> <span class="sql-token">UNIQUE</span>
+);
+
+<span class="sql-token">CREATE TABLE</span> students (
+  id <span class="sql-token">INTEGER</span> <span class="sql-token">PRIMARY KEY</span>,
+  name <span class="sql-token">TEXT</span> <span class="sql-token">NOT NULL</span>,
+  age <span class="sql-token">INTEGER</span>,
+  group_id <span class="sql-token">INTEGER</span>,
+  <span class="sql-token">FOREIGN KEY</span> (group_id) <span class="sql-token">REFERENCES</span> groups(id)
+);</code></pre>
+          </article>
+          <article class="reference-topic" aria-labelledby="reference/insert">
+            <h2 id="reference/insert" tabindex="-1">INSERT INTO</h2>
+            <p><code>INSERT INTO</code> добавляет строки. После имени таблицы укажи столбцы, а после <code>VALUES</code> — значения для них в том же порядке. Добавь группы раньше студентов, которые на них ссылаются.</p>
+            <pre><code><span class="sql-token">INSERT INTO</span> groups (id, title) <span class="sql-token">VALUES</span> (1, 'ИТ-1'), (2, 'ИТ-2');
+
+<span class="sql-token">INSERT INTO</span> students (id, name, age, group_id)
+<span class="sql-token">VALUES</span> (1, 'Анна', 20, 1),
+       (2, 'Иван', 19, 1),
+       (3, 'Мария', 21, 2),
+       (4, 'Олег', <span class="sql-token">NULL</span>, <span class="sql-token">NULL</span>);</code></pre>
+          </article>
+          <article class="reference-topic" aria-labelledby="reference/select">
+            <h2 id="reference/select" tabindex="-1">SELECT и FROM</h2>
+            <p><code>SELECT</code> определяет, какие столбцы показать. <code>FROM</code> определяет, из какой таблицы читать. Результат ниже содержит имена и возраст. <code>SELECT *</code> выбирает все столбцы, а явный список помогает увидеть, какие данные нужны.</p>
+            <pre><code><span class="sql-token">SELECT</span> name, age
+<span class="sql-token">FROM</span> students;</code></pre>
+          </article>
+          <article class="reference-topic" aria-labelledby="reference/aliases">
+            <h2 id="reference/aliases" tabindex="-1">AS и DISTINCT</h2>
+            <p><code>AS</code> задаёт псевдоним столбца или таблицы. Псевдоним столбца меняет заголовок результата. <code>DISTINCT</code> оставляет по одной строке для каждого уникального сочетания выбранных значений.</p>
+            <pre><code><span class="sql-token">SELECT</span> <span class="sql-token">DISTINCT</span> group_id <span class="sql-token">AS</span> assigned_group
+<span class="sql-token">FROM</span> students;</code></pre>
+            <p>Здесь группа с ID <code>1</code> появится один раз, хотя на неё ссылаются два студента.</p>
+          </article>
+          <article class="reference-topic" aria-labelledby="reference/where">
+            <h2 id="reference/where" tabindex="-1">WHERE, сравнения и логические условия</h2>
+            <p><code>WHERE</code> оставляет строки, для которых условие истинно. <code>=</code> означает равенство, <code>&lt;&gt;</code> и <code>!=</code> — неравенство, <code>&gt;</code>, <code>&gt;=</code>, <code>&lt;</code> и <code>&lt;=</code> сравнивают значения. <code>AND</code> требует выполнения обоих условий, <code>OR</code> — хотя бы одного, а <code>NOT</code> меняет истину на ложь и наоборот. Скобки помогают явно задать порядок проверки.</p>
+            <pre><code><span class="sql-token">SELECT</span> name
+<span class="sql-token">FROM</span> students
+<span class="sql-token">WHERE</span> age <span class="sql-token">&gt;=</span> 20 <span class="sql-token">AND</span> (group_id <span class="sql-token">=</span> 1 <span class="sql-token">OR</span> group_id <span class="sql-token">=</span> 2);</code></pre>
+            <p>В выборку попадут Анна и Мария. Значение ровно 20 проходит условие <code>&gt;= 20</code>, а неизвестный возраст Олега не проходит.</p>
+          </article>
+          <article class="reference-topic" aria-labelledby="reference/patterns">
+            <h2 id="reference/patterns" tabindex="-1">IN, BETWEEN и LIKE</h2>
+            <p><code>IN</code> проверяет принадлежность списку. <code>BETWEEN</code> включает обе границы диапазона. <code>LIKE</code> ищет текст по шаблону, где <code>%</code> означает любое число символов, а <code>_</code> — один символ.</p>
+            <pre><code><span class="sql-token">SELECT</span> name <span class="sql-token">FROM</span> students <span class="sql-token">WHERE</span> group_id <span class="sql-token">IN</span> (1, 2);
+<span class="sql-token">SELECT</span> name <span class="sql-token">FROM</span> students <span class="sql-token">WHERE</span> age <span class="sql-token">BETWEEN</span> 19 <span class="sql-token">AND</span> 20;
+<span class="sql-token">SELECT</span> name <span class="sql-token">FROM</span> students <span class="sql-token">WHERE</span> name <span class="sql-token">LIKE</span> 'А%';
+<span class="sql-token">SELECT</span> name <span class="sql-token">FROM</span> students <span class="sql-token">WHERE</span> age <span class="sql-token">IS NULL</span>;</code></pre>
+            <p>Вторая команда найдёт Ивана и Анну. Третья — Анну. Четвёртая — Олега.</p>
+          </article>
+          <article class="reference-topic" aria-labelledby="reference/sort-limit">
+            <h2 id="reference/sort-limit" tabindex="-1">ORDER BY, ASC, DESC и LIMIT</h2>
+            <p><code>ORDER BY</code> задаёт порядок результата. <code>ASC</code> сортирует по возрастанию, <code>DESC</code> — по убыванию. Когда у строк одинаковое значение, добавь второй столбец сортировки. <code>LIMIT</code> ограничивает число строк после сортировки.</p>
+            <pre><code><span class="sql-token">SELECT</span> name, age
+<span class="sql-token">FROM</span> students
+<span class="sql-token">WHERE</span> age <span class="sql-token">IS NOT NULL</span>
+<span class="sql-token">ORDER BY</span> age <span class="sql-token">DESC</span>, id <span class="sql-token">ASC</span>
+<span class="sql-token">LIMIT</span> 2;</code></pre>
+            <p>Запрос вернёт Марию и Анну. Без <code>ORDER BY</code> база не гарантирует, какие строки окажутся первыми.</p>
+          </article>
+          <article class="reference-topic" aria-labelledby="reference/inner-join">
+            <h2 id="reference/inner-join" tabindex="-1">INNER JOIN и ON</h2>
+            <p><code>INNER JOIN</code> объединяет только строки, для которых найдено совпадение. <code>ON</code> описывает, как сопоставлять строки. Псевдонимы <code>s</code> и <code>g</code> показывают, из какой таблицы берётся каждый столбец.</p>
+            <pre><code><span class="sql-token">SELECT</span> s.name, g.title
+<span class="sql-token">FROM</span> students <span class="sql-token">AS</span> s
+<span class="sql-token">INNER JOIN</span> groups <span class="sql-token">AS</span> g <span class="sql-token">ON</span> s.group_id <span class="sql-token">=</span> g.id
+<span class="sql-token">ORDER BY</span> s.id;</code></pre>
+            <p>Анна и Иван получат название «ИТ-1», Мария — «ИТ-2». У Олега группы нет, поэтому его строка в результат не попадёт.</p>
+          </article>
+          <article class="reference-topic" aria-labelledby="reference/left-join">
+            <h2 id="reference/left-join" tabindex="-1">LEFT JOIN</h2>
+            <p><code>LEFT JOIN</code> сохраняет каждую строку из левой таблицы. Если справа совпадения нет, столбцы правой таблицы получают <code>NULL</code>.</p>
+            <pre><code><span class="sql-token">SELECT</span> s.name, g.title
+<span class="sql-token">FROM</span> students <span class="sql-token">AS</span> s
+<span class="sql-token">LEFT JOIN</span> groups <span class="sql-token">AS</span> g <span class="sql-token">ON</span> s.group_id <span class="sql-token">=</span> g.id
+<span class="sql-token">ORDER BY</span> s.id;</code></pre>
+            <p>Олег появится в результате, а название его группы будет <code>NULL</code>. Если отфильтровать строки по названию группы в <code>WHERE</code>, строки без группы могут исчезнуть.</p>
+          </article>
+          <article class="reference-topic" aria-labelledby="reference/aggregates">
+            <h2 id="reference/aggregates" tabindex="-1">COUNT, SUM, AVG, MIN и MAX</h2>
+            <p>Агрегатные функции сводят несколько строк к одному значению. <code>COUNT(*)</code> считает строки, <code>COUNT(age)</code> — только строки с указанным возрастом. <code>SUM</code> складывает значения, <code>AVG</code> считает среднее, а <code>MIN</code> и <code>MAX</code> находят крайние значения. Эти функции пропускают <code>NULL</code>; <code>COUNT(*)</code> учитывает строку независимо от содержимого.</p>
+            <pre><code><span class="sql-token">SELECT</span>
+  <span class="sql-token">COUNT</span>(*) <span class="sql-token">AS</span> students_total,
+  <span class="sql-token">COUNT</span>(age) <span class="sql-token">AS</span> known_ages,
+  <span class="sql-token">AVG</span>(age) <span class="sql-token">AS</span> average_age
+<span class="sql-token">FROM</span> students;</code></pre>
+            <p>Результат — 4 студента, 3 известных возраста и средний возраст 20.</p>
+          </article>
+          <article class="reference-topic" aria-labelledby="reference/group-by">
+            <h2 id="reference/group-by" tabindex="-1">GROUP BY и HAVING</h2>
+            <p><code>GROUP BY</code> собирает строки по общему значению и позволяет посчитать агрегат отдельно для каждой группы. <code>WHERE</code> отбирает строки до группировки, <code>HAVING</code> отбирает группы после подсчёта.</p>
+            <pre><code><span class="sql-token">SELECT</span> group_id, <span class="sql-token">COUNT</span>(*) <span class="sql-token">AS</span> student_count
+<span class="sql-token">FROM</span> students
+<span class="sql-token">WHERE</span> group_id <span class="sql-token">IS NOT NULL</span>
+<span class="sql-token">GROUP BY</span> group_id
+<span class="sql-token">HAVING</span> <span class="sql-token">COUNT</span>(*) <span class="sql-token">&gt;=</span> 2;</code></pre>
+            <p>Результат — группа с ID <code>1</code> и числом студентов <code>2</code>.</p>
+          </article>
+          <article class="reference-topic" aria-labelledby="reference/modify">
+            <h2 id="reference/modify" tabindex="-1">UPDATE, DELETE и ALTER TABLE</h2>
+            <p><code>UPDATE</code> меняет значения существующих строк через <code>SET</code>. <code>DELETE FROM</code> удаляет строки. Используй <code>WHERE</code>, чтобы выбрать конкретные записи. Без этого условия обе команды затронут всю таблицу. <code>ALTER TABLE</code> изменяет структуру, например добавляет столбец.</p>
+            <pre><code><span class="sql-token">UPDATE</span> students <span class="sql-token">SET</span> age <span class="sql-token">=</span> 20 <span class="sql-token">WHERE</span> id <span class="sql-token">=</span> 2;
+<span class="sql-token">DELETE FROM</span> students <span class="sql-token">WHERE</span> id <span class="sql-token">=</span> 4;
+<span class="sql-token">ALTER TABLE</span> students <span class="sql-token">ADD COLUMN</span> email <span class="sql-token">TEXT</span>;</code></pre>
+            <p>Эти примеры меняют учебные данные. Выполняй их после примеров чтения, если хочешь получить указанные выше результаты.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+  <dialog id="data-loss-dialog" aria-labelledby="data-loss-title" aria-describedby="data-loss-description">
+    <form method="dialog">
+      <h2 id="data-loss-title">Безвозвратно удалить данные?</h2>
+      <p id="data-loss-description" class="deletion-banner">Сохранение удалит данные в перечисленных таблицах и полях. Восстановить их через конструктор будет невозможно.</p>
+      <ul id="data-loss-items"></ul>
+      <div class="actions">
+        <button type="submit" class="secondary" value="cancel" autofocus>Отмена</button>
+        <button type="submit" class="danger" value="confirm">Удалить безвозвратно</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="project-name-dialog" aria-labelledby="project-name-title">
+    <form id="project-name-form">
+      <h2 id="project-name-title">Название проекта</h2>
+      <label>Название <input id="project-name" required autofocus></label>
+      <p id="project-name-status" role="status"></p>
+      <div class="actions"><button id="cancel-project-name" type="button" class="secondary">Отмена</button><button id="submit-project-name" type="submit">Сохранить</button></div>
+    </form>
+  </dialog>
+  <dialog id="editor" aria-labelledby="editor-title">
+    <form id="table-form">
+      <h2 id="editor-title">Новая таблица</h2>
+      <label>Имя таблицы <input name="name" required pattern="[A-Za-z_][A-Za-z0-9_]*" placeholder="Например, courses"></label>
+      <small>Латинские буквы, цифры и подчёркивание. Первый символ — буква или подчёркивание.</small>
+      <p>Таблица получит поле <code>id</code> типа INTEGER в качестве первичного ключа.</p>
+      <label id="existing-table" hidden>Таблица <select id="table-picker"></select></label>
+      <fieldset>
+        <legend>Дополнительные поля</legend>
+        <div id="fields"></div>
+        <button id="add-field" class="secondary" type="button">+ Добавить поле</button>
+      </fieldset>
+      <label>Связь с другой таблицей <select name="target" id="target"></select></label>
+      <p id="error" role="alert"></p>
+      <div class="actions"><button id="cancel" class="secondary" type="button">Отмена</button><button type="submit">Сохранить</button></div>
+    </form>
+  </dialog>
+  <template id="field-template">
+    <div class="field-row">
+      <label>Имя поля <input name="field-name" required pattern="[A-Za-z_][A-Za-z0-9_]*"></label>
+      <label>Тип <select name="field-type"><option>TEXT</option><option>INTEGER</option><option>REAL</option></select></label>
+      <button class="secondary remove-field" type="button">Убрать поле</button>
+    </div>
+  </template>
+</body>
+</html>

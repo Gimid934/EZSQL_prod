@@ -1,0 +1,15 @@
+**
+!backend/
+!backend/*.py
+!backend/lessons.json
+!backend/requirements-runtime.txt
+!backend/Dockerfile
+!docs/
+!docs/api-contract.json
+!frontend/
+!frontend/*.html
+!frontend/*.css
+!frontend/*.js
+!frontend/Dockerfile
+!docker/
+!docker/nginx.conf

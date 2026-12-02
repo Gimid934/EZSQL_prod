@@ -1,0 +1,237 @@
+{
+  "transport": "stdio JSON-RPC 2.0",
+  "package": "@playwright/mcp@0.0.86",
+  "serverInfo": {
+    "name": "Playwright",
+    "version": "1.66.0-alpha-2026-11-18"
+  },
+  "calls": [
+    {
+      "id": 3,
+      "tool": "browser_navigate",
+      "isError": false,
+      "result": {
+        "beforeunload": false
+      },
+      "arguments": {
+        "url": "http://127.0.0.1:8770/#tasks"
+      }
+    },
+    {
+      "id": 4,
+      "tool": "browser_snapshot",
+      "isError": false,
+      "result": {
+        "beforeunload": false
+      },
+      "arguments": {}
+    },
+    {
+      "id": 5,
+      "tool": "browser_run_code_unsafe",
+      "isError": false,
+      "result": {
+        "count": 16,
+        "sql": "SELECT \"students\".\"name\" FROM \"students\" WHERE \"students\".\"age\" >= 20 LIMIT 100",
+        "clipboard": "SELECT \"students\".\"name\" FROM \"students\" WHERE \"students\".\"age\" >= 20 LIMIT 100",
+        "clipboardEqual": true,
+        "rows": "name\nАнна\nМария",
+        "dirty": true
+      }
+    },
+    {
+      "id": 6,
+      "tool": "browser_navigate",
+      "isError": false,
+      "result": {
+        "beforeunload": true
+      },
+      "arguments": {
+        "url": "http://127.0.0.1:8770/?unload-check=1#workspace"
+      }
+    },
+    {
+      "id": 7,
+      "tool": "browser_handle_dialog",
+      "isError": false,
+      "result": {
+        "beforeunload": false
+      },
+      "arguments": {
+        "accept": false
+      }
+    },
+    {
+      "id": 8,
+      "tool": "browser_run_code_unsafe",
+      "isError": false,
+      "result": {
+        "preserved": true,
+        "clean": true
+      }
+    },
+    {
+      "id": 9,
+      "tool": "browser_run_code_unsafe",
+      "isError": false,
+      "result": [
+        {
+          "id": "students-by-group",
+          "feedback": "Верно. Запрос вернул студентов от 20 лет и их группы."
+        },
+        {
+          "id": "library-books",
+          "feedback": "Верно. Результат соответствует условию задания."
+        },
+        {
+          "id": "sports-times",
+          "feedback": "Верно. Результат соответствует условию задания."
+        },
+        {
+          "id": "budget-costs",
+          "feedback": "Верно. Результат соответствует условию задания."
+        },
+        {
+          "id": "market-stock",
+          "feedback": "Верно. Результат соответствует условию задания."
+        },
+        {
+          "id": "cinema-evening",
+          "feedback": "Верно. Результат соответствует условию задания."
+        },
+        {
+          "id": "travel-direct",
+          "feedback": "Верно. Результат соответствует условию задания."
+        },
+        {
+          "id": "garden-temperature",
+          "feedback": "Верно. Результат соответствует условию задания."
+        },
+        {
+          "id": "volunteer-open",
+          "feedback": "Верно. Результат соответствует условию задания."
+        },
+        {
+          "id": "museum-halls",
+          "feedback": "Верно. Результат соответствует условию задания."
+        },
+        {
+          "id": "transit-delays",
+          "feedback": "Верно. Результат соответствует условию задания."
+        },
+        {
+          "id": "cafe-pastries",
+          "feedback": "Верно. Результат соответствует условию задания."
+        },
+        {
+          "id": "repair-workshops",
+          "feedback": "Верно. Результат соответствует условию задания."
+        },
+        {
+          "id": "recycling-glass",
+          "feedback": "Верно. Результат соответствует условию задания."
+        },
+        {
+          "id": "delivery-late",
+          "feedback": "Верно. Результат соответствует условию задания."
+        },
+        {
+          "id": "energy-readings",
+          "feedback": "Верно. Результат соответствует условию задания."
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "tool": "browser_resize",
+      "isError": false,
+      "result": {
+        "beforeunload": false
+      },
+      "arguments": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "id": 11,
+      "tool": "browser_navigate",
+      "isError": false,
+      "result": {
+        "beforeunload": false
+      },
+      "arguments": {
+        "url": "http://127.0.0.1:8770/#tasks"
+      }
+    },
+    {
+      "id": 12,
+      "tool": "browser_snapshot",
+      "isError": false,
+      "result": {
+        "beforeunload": false
+      },
+      "arguments": {}
+    },
+    {
+      "id": 13,
+      "tool": "browser_close",
+      "isError": false,
+      "result": "No open tabs. Navigate to a URL to create one.",
+      "arguments": {}
+    }
+  ],
+  "additionalPreviewChecks": [
+    {
+      "id": 3,
+      "tool": "browser_navigate",
+      "isError": false,
+      "result": {}
+    },
+    {
+      "id": 4,
+      "tool": "browser_snapshot",
+      "isError": false,
+      "result": {}
+    },
+    {
+      "id": 5,
+      "tool": "browser_run_code_unsafe",
+      "isError": false,
+      "result": {
+        "offline": "Не удалось получить SQL схемы. Сервер недоступен. Проверьте запуск API и повторите.",
+        "noStale": true
+      }
+    },
+    {
+      "id": 6,
+      "tool": "browser_run_code_unsafe",
+      "isError": false,
+      "result": {}
+    },
+    {
+      "id": 7,
+      "tool": "browser_handle_dialog",
+      "isError": false,
+      "result": {}
+    },
+    {
+      "id": 8,
+      "tool": "browser_run_code_unsafe",
+      "isError": false,
+      "result": {
+        "correctProject": true,
+        "reserved": "Это имя таблицы зарезервировано. Выберите другое.",
+        "destructive": "Изменение может привести к потере данных."
+      }
+    },
+    {
+      "id": 9,
+      "tool": "browser_close",
+      "isError": false,
+      "result": "No open tabs. Navigate to a URL to create one."
+    }
+  ],
+  "revision": "3b468c3",
+  "additionalPreviewChecksRevision": "ac053c5"
+}
